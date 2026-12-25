@@ -112,10 +112,16 @@
           <p id="todayWeekday" class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Friday</p>
           <h2 id="todayDateDisplay" class="text-2xl font-extrabold tracking-tight">25 Dec 2026</h2>
         </div>
-        <button type="button" onclick="openDutyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span data-i18n="logExtraFab">Log Extra Time</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openRedeemModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span data-i18n="btnRedeemLeave">Redeem Leave</span>
+          </button>
+          <button type="button" onclick="openDutyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span data-i18n="logExtraFab">Log Extra Time</span>
+          </button>
+        </div>
       </div>
 
       <!-- KPI Summary Cards -->
@@ -139,7 +145,10 @@
             </span>
           </div>
           <p id="kpiToilHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
-          <p id="kpiToilDays" class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">0.00 days</p>
+          <div class="flex items-center justify-between gap-2 mt-0.5">
+            <p id="kpiToilDays" class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">0.00 days</p>
+            <button type="button" onclick="openRedeemModal()" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline" data-i18n="quickRedeem">+ Redeem</button>
+          </div>
         </div>
 
         <div onclick="switchTab('upcoming')" class="cursor-pointer bg-gradient-to-br from-teal-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm hover:brightness-105 transition">
@@ -515,6 +524,77 @@
     </div>
   </div>
 
+  <!-- ==================== MINIMAL REDEEM REPLACEMENT LEAVE (TOIL) MODAL ==================== -->
+  <div id="redeemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
+        <h3 id="redeemModalTitle" class="text-base font-extrabold text-purple-700 dark:text-purple-400" data-i18n="redeemModalTitle">Redeem Replacement Leave (TOIL)</h3>
+        <button type="button" onclick="closeRedeemModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="redeemForm" onsubmit="saveRedeemLeave(event)" class="p-5 space-y-4">
+        <input type="hidden" id="redeemId" />
+
+        <!-- Available TOIL Balance Banner -->
+        <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/60">
+          <div>
+            <p class="text-[11px] font-semibold text-purple-700 dark:text-purple-300" data-i18n="redeemAvailableLabel">Available TOIL Balance</p>
+            <p id="redeemAvailableVal" class="text-lg font-extrabold text-purple-800 dark:text-purple-200">0.0 hrs (0.00 days)</p>
+          </div>
+          <span class="p-2 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </span>
+        </div>
+
+        <!-- Leave Date -->
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="lblLeaveDate">Leave Date</label>
+          <input id="redeemDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+
+        <!-- Duration Quick Selector -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold" data-i18n="lblLeaveDuration">Duration</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="durBtnFull" onclick="setRedeemDuration('full')" class="py-2 px-2 rounded-xl text-xs font-bold border border-purple-300 dark:border-purple-700 bg-purple-600 text-white transition" data-i18n="durFullDay">Full Day</button>
+            <button type="button" id="durBtnHalf" onclick="setRedeemDuration('half')" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="durHalfDay">Half Day</button>
+            <button type="button" id="durBtnCustom" onclick="setRedeemDuration('custom')" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="durCustom">Custom</button>
+          </div>
+
+          <div id="redeemCustomWrap" class="hidden pt-1">
+            <input id="redeemCustomHours" type="number" step="0.5" min="0.5" max="24" oninput="updateRedeemPreview()" placeholder="e.g., 2.5" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="text-slate-500 dark:text-slate-400" data-i18n="lblDeductedHours">Hours to deduct:</span>
+            <span id="redeemCalculatedHrs" class="font-extrabold text-purple-700 dark:text-purple-300">-8.0 hrs</span>
+          </div>
+          <p id="redeemBalanceWarning" class="hidden text-[11px] font-semibold text-amber-600 dark:text-amber-400" data-i18n="warnExceedsBalance">Note: This exceeds your current available TOIL balance.</p>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="lblStatus">Status</label>
+          <select id="redeemStatus" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+        </div>
+
+        <!-- Optional Note / Approval Reference -->
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="lblLeaveNote">Note / Approval Ref (Optional, PDPA-safe)</label>
+          <input id="redeemNote" type="text" placeholder="e.g., Approved by Supervisor / Ref #12" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="redeemDeleteBtn" onclick="deleteFromRedeemModal()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold transition" data-i18n="btnDelete">Delete</button>
+          <button type="button" onclick="closeRedeemModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition" data-i18n="btnSaveLeave">Save Leave</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl p-5 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
@@ -725,6 +805,25 @@
         toastSignedOut: 'Signed out. Using Local Mode.',
         toastPopupBlocked: 'Popup blocked or closed. Please allow popups and try again.',
         toastUnauthorizedDomain: 'Domain not authorized in Firebase Console -> Auth -> Authorized domains.',
+        btnRedeemLeave: 'Redeem Leave',
+        quickRedeem: '+ Redeem',
+        redeemModalTitle: 'Redeem Replacement Leave (TOIL)',
+        redeemModalEditTitle: 'Edit Redeemed Leave',
+        redeemAvailableLabel: 'Available TOIL Balance',
+        lblLeaveDate: 'Leave Date',
+        lblLeaveDuration: 'Duration',
+        durFullDay: 'Full Day',
+        durHalfDay: 'Half Day',
+        durCustom: 'Custom',
+        lblDeductedHours: 'Hours to deduct:',
+        warnExceedsBalance: 'Note: This exceeds your current available TOIL balance.',
+        lblLeaveNote: 'Note / Approval Ref (Optional, PDPA-safe)',
+        redeemNotePlaceholder: 'e.g., Approved by Supervisor / Ref #12',
+        btnSaveLeave: 'Save Leave',
+        toilRedeemedBadge: 'TOIL Redeemed',
+        leaveLabel: 'Leave',
+        toastLeaveSaved: 'Replacement leave saved',
+        toastInvalidHours: 'Please enter valid hours greater than 0',
         types: {
           'On-Call Passive': 'On-Call (Passive)',
           'Active Recall': 'Active Recall',
@@ -902,6 +1001,25 @@
         toastSignedOut: 'Log keluar. Menggunakan Mod Tempatan.',
         toastPopupBlocked: 'Pop-up disekat atau ditutup. Benarkan pop-up dan cuba lagi.',
         toastUnauthorizedDomain: 'Domain belum dibenarkan dalam Firebase Console -> Auth -> Authorized domains.',
+        btnRedeemLeave: 'Tebus Cuti',
+        quickRedeem: '+ Tebus',
+        redeemModalTitle: 'Tebus Cuti Gantian (TOIL)',
+        redeemModalEditTitle: 'Sunting Cuti Ditebus',
+        redeemAvailableLabel: 'Baki Cuti Gantian (TOIL) Tersedia',
+        lblLeaveDate: 'Tarikh Cuti',
+        lblLeaveDuration: 'Tempoh',
+        durFullDay: 'Sehari Penuh',
+        durHalfDay: 'Separuh Hari',
+        durCustom: 'Tersuai',
+        lblDeductedHours: 'Jam akan ditolak:',
+        warnExceedsBalance: 'Nota: Ini melebihi baki TOIL semasa anda.',
+        lblLeaveNote: 'Nota / Rujukan Kelulusan (Pilihan, Selamat PDPA)',
+        redeemNotePlaceholder: 'cth: Diluluskan Penyelia / Ruj #12',
+        btnSaveLeave: 'Simpan Cuti',
+        toilRedeemedBadge: 'Cuti Gantian Ditebus',
+        leaveLabel: 'Cuti',
+        toastLeaveSaved: 'Cuti gantian disimpan',
+        toastInvalidHours: 'Sila masukkan jumlah jam yang sah (lebih daripada 0)',
         types: {
           'On-Call Passive': 'Atas Panggilan (Pasif)',
           'Active Recall': 'Panggilan Aktif',
@@ -1000,7 +1118,14 @@
     }
 
     function isToilTakenRecord(d) {
-      return d.type === 'TOIL Taken' || d.claimTrack === 'TOIL Taken';
+      return d.entryType === 'toil_taken' || d.type === 'TOIL Taken' || d.claimTrack === 'TOIL Taken';
+    }
+
+    function getRecordHours(d) {
+      if (d && d.entryType === 'toil_taken' && typeof d.hours === 'number' && !Number.isNaN(d.hours)) {
+        return Math.max(0, d.hours);
+      }
+      return calcHours(d.start, d.end, d.breakMins);
     }
 
     // ==================== STORAGE & DEMO SEED ====================
@@ -1073,15 +1198,17 @@
         },
         {
           id: 'sample-toil',
+          entryType: 'toil_taken',
           date: addDaysISO(TODAY_STR, -6),
+          hours: 4,
           isPH: false,
           type: 'TOIL Taken',
-          unit: 'Outpatient Pharmacy (OPD)',
+          unit: '',
           schedEnd: '',
-          start: '08:00',
-          end: '12:00',
+          start: '',
+          end: '',
           breakMins: 0,
-          travel: 'On-site',
+          travel: '',
           state: 'Completed',
           claimTrack: 'TOIL Taken',
           claimStatus: 'Approved',
@@ -1329,6 +1456,7 @@
       document.getElementById('newUnitSettingInput').placeholder = t('newUnitSettingPlaceholder');
       document.getElementById('dutyUnitCustom').placeholder = t('customUnitPlaceholder');
       document.getElementById('dutyNote').placeholder = t('notePlaceholder');
+      document.getElementById('redeemNote').placeholder = t('redeemNotePlaceholder');
 
       populateSelectOptions();
       renderTodayHeader();
@@ -1388,6 +1516,16 @@
 
       document.getElementById('dutyState').innerHTML = RECORD_STATES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('');
       if (mState) document.getElementById('dutyState').value = mState;
+
+      // Redeem Leave modal status options (Draft / Submitted / Approved)
+      const rStatus = document.getElementById('redeemStatus');
+      if (rStatus) {
+        const curRS = rStatus.value;
+        rStatus.innerHTML = ['Draft', 'Submitted', 'Approved']
+          .map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`)
+          .join('');
+        if (curRS && ['Draft', 'Submitted', 'Approved'].includes(curRS)) rStatus.value = curRS;
+      }
     }
 
     function onUnitSelectChange() {
@@ -1473,10 +1611,10 @@
     function getToilStats() {
       const earned = state.duties
         .filter(d => d.state === 'Completed' && d.claimTrack === 'Replacement Leave (TOIL) Earned' && !isToilTakenRecord(d))
-        .reduce((sum, d) => sum + calcHours(d.start, d.end, d.breakMins), 0);
+        .reduce((sum, d) => sum + getRecordHours(d), 0);
       const taken = state.duties
         .filter(d => d.state === 'Completed' && isToilTakenRecord(d))
-        .reduce((sum, d) => sum + calcHours(d.start, d.end, d.breakMins), 0);
+        .reduce((sum, d) => sum + getRecordHours(d), 0);
       const balance = earned - taken;
       const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
       return { earned, taken, balance, ratio, days: balance / ratio };
@@ -1622,7 +1760,7 @@
         .sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
 
       const totalHrs = filtered.reduce((sum, d) => {
-        const hrs = calcHours(d.start, d.end, d.breakMins);
+        const hrs = getRecordHours(d);
         return sum + (isToilTakenRecord(d) ? -hrs : hrs);
       }, 0);
 
@@ -1638,8 +1776,42 @@
     }
 
     function renderDutyCard(d, context) {
-      const hrs = calcHours(d.start, d.end, d.breakMins);
+      const hrs = getRecordHours(d);
       const isTaken = isToilTakenRecord(d);
+      const timeRangeText = (d.start && d.end) ? `${escapeHTML(d.start)}–${escapeHTML(d.end)}` : escapeHTML(t('leaveLabel'));
+
+      if (isTaken) {
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-purple-200/80 dark:border-purple-900/60 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-xs font-extrabold">${escapeHTML(formatDateDisplay(d.date))} (${escapeHTML(getDayName(d.date))})</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">${escapeHTML(t('toilRedeemedBadge'))}</span>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400">— ${escapeHTML(t('leaveLabel'))}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-purple-600 dark:text-purple-400">-${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
+                <p class="text-[11px] text-slate-400">${escapeHTML(t('leaveLabel'))}</p>
+              </div>
+            </div>
+
+            ${d.note ? `<p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escapeHTML(d.note)}</p>` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <select onchange="quickUpdateStatus('${escapeHTML(d.id)}', this.value)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border-0 cursor-pointer focus:ring-2 focus:ring-purple-500 ${getStatusClasses(d.claimStatus)}">
+                ${['Draft', 'Submitted', 'Approved'].map(st => `<option value="${escapeHTML(st)}" ${d.claimStatus === st ? 'selected' : ''}>${escapeHTML(tMap('statuses', st))}</option>`).join('')}
+              </select>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openRedeemModal('${escapeHTML(d.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50">${escapeHTML(t('btnEdit'))}</button>
+                ${context === 'history' ? `<button type="button" onclick="confirmDeleteDuty('${escapeHTML(d.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">${escapeHTML(t('btnDelete'))}</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }
 
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
@@ -1658,7 +1830,7 @@
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-extrabold ${isTaken ? 'text-purple-600 dark:text-purple-400' : 'text-teal-600 dark:text-teal-400'}">${isTaken ? '-' : ''}${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.start)}–${escapeHTML(d.end)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${timeRangeText}</p>
             </div>
           </div>
 
@@ -1696,7 +1868,7 @@
           color: 'text-amber-600 dark:text-amber-400',
           body: `<ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-4">
             <li><strong>Kumpul TOIL:</strong> Pilih Trek Tuntutan <em>Cuti Gantian (TOIL) Dikumpul</em> untuk menambah baki jam.</li>
-            <li><strong>Ambil TOIL:</strong> Rekod entri dengan jenis <em>TOIL Diambil</em> — baki akan ditolak secara automatik.</li>
+            <li><strong>Tebus Cuti (Satu Tekan):</strong> Tekan butang <strong>Tebus Cuti</strong> pada papan pemuka Hari Ini — tiada medan unit/wad atau masa mula/tamat diperlukan. Hanya pilih tarikh, tempoh (Sehari Penuh / Separuh Hari / Tersuai), dan status.</li>
             <li><strong>Nisbah Hari:</strong> Ubah nisbah (lalai: 8 jam = 1 hari) di tab <em>Tetapan</em>.</li>
           </ol>`
         },
@@ -1729,7 +1901,7 @@
           color: 'text-amber-600 dark:text-amber-400',
           body: `<ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-4">
             <li><strong>Earn TOIL:</strong> Set Claim Track to <em>Replacement Leave (TOIL) Earned</em> to add completed hours to your balance.</li>
-            <li><strong>Redeem TOIL:</strong> Log an entry with Duty Type or Claim Track set to <em>TOIL Taken</em> to subtract from your balance.</li>
+            <li><strong>Redeem Leave (One-Tap):</strong> Tap the <strong>Redeem Leave</strong> button on the Today dashboard — no unit/ward or shift times needed. Just pick a date, duration (Full Day / Half Day / Custom Hours), and status.</li>
             <li><strong>Conversion Ratio:</strong> Adjust hours-per-day (default: 8 hrs = 1 day) inside <em>Settings</em>.</li>
           </ol>`
         },
@@ -1778,6 +1950,13 @@
 
     // ==================== MODAL & CRUD ====================
     function openDutyModal(id = null, defaultScheduled = false) {
+      if (id) {
+        const check = state.duties.find(x => x.id === id);
+        if (check && isToilTakenRecord(check)) {
+          openRedeemModal(id);
+          return;
+        }
+      }
       populateSelectOptions();
       document.getElementById('dutyForm').reset();
       document.getElementById('dutyId').value = '';
@@ -1927,6 +2106,133 @@
       confirmDeleteDuty(id);
     }
 
+    // ==================== MINIMAL REDEEM REPLACEMENT LEAVE (TOIL) MODAL ====================
+    let redeemDurationMode = 'full';
+
+    function openRedeemModal(id = null) {
+      populateSelectOptions();
+      document.getElementById('redeemForm').reset();
+      document.getElementById('redeemId').value = '';
+      document.getElementById('redeemDeleteBtn').classList.add('hidden');
+      document.getElementById('redeemNote').placeholder = t('redeemNotePlaceholder');
+
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
+
+      if (id) {
+        const d = state.duties.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('redeemModalTitle').textContent = t('redeemModalEditTitle');
+        document.getElementById('redeemId').value = d.id;
+        document.getElementById('redeemDate').value = d.date;
+        document.getElementById('redeemStatus').value = ['Draft', 'Submitted', 'Approved'].includes(d.claimStatus) ? d.claimStatus : 'Approved';
+        document.getElementById('redeemNote').value = d.note || '';
+        document.getElementById('redeemDeleteBtn').classList.remove('hidden');
+
+        const hrs = getRecordHours(d);
+        if (Math.abs(hrs - ratio) < 0.01) {
+          setRedeemDuration('full');
+        } else if (Math.abs(hrs - ratio / 2) < 0.01) {
+          setRedeemDuration('half');
+        } else {
+          setRedeemDuration('custom');
+          document.getElementById('redeemCustomHours').value = hrs;
+        }
+      } else {
+        document.getElementById('redeemModalTitle').textContent = t('redeemModalTitle');
+        document.getElementById('redeemDate').value = TODAY_STR;
+        document.getElementById('redeemStatus').value = 'Draft';
+        setRedeemDuration('full');
+      }
+
+      updateRedeemPreview();
+      document.getElementById('redeemModal').classList.remove('hidden');
+    }
+
+    function closeRedeemModal() {
+      document.getElementById('redeemModal').classList.add('hidden');
+    }
+
+    function setRedeemDuration(mode) {
+      redeemDurationMode = mode;
+      const activeCls = 'py-2 px-2 rounded-xl text-xs font-bold border border-purple-400 bg-purple-600 text-white transition';
+      const idleCls = 'py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
+      document.getElementById('durBtnFull').className = mode === 'full' ? activeCls : idleCls;
+      document.getElementById('durBtnHalf').className = mode === 'half' ? activeCls : idleCls;
+      document.getElementById('durBtnCustom').className = mode === 'custom' ? activeCls : idleCls;
+      document.getElementById('redeemCustomWrap').classList.toggle('hidden', mode !== 'custom');
+      updateRedeemPreview();
+    }
+
+    function getSelectedRedeemHours() {
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
+      if (redeemDurationMode === 'full') return ratio;
+      if (redeemDurationMode === 'half') return Math.round((ratio / 2) * 100) / 100;
+      const val = parseFloat(document.getElementById('redeemCustomHours').value);
+      return Number.isNaN(val) ? 0 : Math.max(0, val);
+    }
+
+    function updateRedeemPreview() {
+      const editId = document.getElementById('redeemId').value;
+      const toil = getToilStats();
+      let available = toil.balance;
+      if (editId) {
+        const existing = state.duties.find(x => x.id === editId);
+        if (existing && isToilTakenRecord(existing)) {
+          available += getRecordHours(existing);
+        }
+      }
+      const availDays = available / toil.ratio;
+      document.getElementById('redeemAvailableVal').textContent = `${available.toFixed(1)} ${t('hrsUnit')} (${availDays.toFixed(2)} ${t('daysWord')})`;
+
+      const deductHrs = getSelectedRedeemHours();
+      document.getElementById('redeemCalculatedHrs').textContent = `-${deductHrs.toFixed(1)} ${t('hrsUnit')}`;
+      document.getElementById('redeemBalanceWarning').classList.toggle('hidden', deductHrs <= available);
+    }
+
+    function saveRedeemLeave(e) {
+      e.preventDefault();
+      const hrs = getSelectedRedeemHours();
+      if (!hrs || hrs <= 0) {
+        showToast(t('toastInvalidHours'));
+        return;
+      }
+      const id = document.getElementById('redeemId').value || 'toil-' + Date.now();
+      const record = {
+        id,
+        entryType: 'toil_taken',
+        date: document.getElementById('redeemDate').value,
+        hours: Math.round(hrs * 100) / 100,
+        isPH: false,
+        type: 'TOIL Taken',
+        unit: '',
+        schedEnd: '',
+        start: '',
+        end: '',
+        breakMins: 0,
+        travel: '',
+        state: 'Completed',
+        claimTrack: 'TOIL Taken',
+        claimStatus: document.getElementById('redeemStatus').value || 'Draft',
+        note: document.getElementById('redeemNote').value.trim()
+      };
+
+      const idx = state.duties.findIndex(x => x.id === id);
+      if (idx >= 0) state.duties[idx] = record;
+      else state.duties.push(record);
+
+      saveData();
+      closeRedeemModal();
+      renderAll();
+      showToast(t('toastLeaveSaved'));
+    }
+
+    function deleteFromRedeemModal() {
+      const id = document.getElementById('redeemId').value;
+      if (!id) return;
+      closeRedeemModal();
+      confirmDeleteDuty(id);
+    }
+
     function quickUpdateStatus(id, newStatus) {
       const d = state.duties.find(x => x.id === id);
       if (!d) return;
@@ -2012,11 +2318,19 @@
       const rows = [...state.duties]
         .sort((a, b) => a.date.localeCompare(b.date))
         .map(d => {
-          const hrs = calcHours(d.start, d.end, d.breakMins);
-          const signedHrs = isToilTakenRecord(d) ? -hrs : hrs;
+          const isTaken = isToilTakenRecord(d);
+          const hrs = getRecordHours(d);
+          const signedHrs = isTaken ? -hrs : hrs;
           return [
-            d.date, getDayName(d.date), d.type, d.unit, d.start, d.end, d.schedEnd || '',
-            d.breakMins || 0, signedHrs.toFixed(2), d.travel || 'On-site',
+            d.date, getDayName(d.date),
+            isTaken ? 'TOIL Redeemed' : d.type,
+            isTaken ? 'Replacement Leave (TOIL)' : d.unit,
+            isTaken ? '' : d.start,
+            isTaken ? '' : d.end,
+            isTaken ? '' : (d.schedEnd || ''),
+            isTaken ? 0 : (d.breakMins || 0),
+            signedHrs.toFixed(2),
+            isTaken ? '' : (d.travel || 'On-site'),
             d.state || 'Completed', d.claimTrack, d.claimStatus, d.isPH ? 'Yes' : 'No', d.note || ''
           ].map(csvCell).join(',');
         });
