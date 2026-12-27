@@ -863,12 +863,12 @@
     const CLAIM_STATUSES = ['Draft', 'Submitted', 'Approved', 'Credited'];
     const WORK_STATUSES = ['planned', 'worked'];
     const DEFAULT_PF_PRESETS = [
-      { id: 'pf1', label: 'PF1', unit: 'ED', start: '07:00', end: '15:00' },
-      { id: 'pf2', label: 'PF2', unit: 'ED', start: '07:00', end: '15:00' },
-      { id: 'pf3', label: 'PF3', unit: 'ED', start: '07:00', end: '15:00' },
-      { id: 'pf4', label: 'PF4', unit: 'ED', start: '08:00', end: '16:00' },
-      { id: 'pf5', label: 'PF5', unit: 'ED', start: '08:00', end: '16:00' },
-      { id: 'pf6', label: 'PF6', unit: 'ED', start: '08:00', end: '16:00' }
+      { id: 'pf1', label: 'PF1', unit: 'Inpatient', start: '07:00', end: '15:00' },
+      { id: 'pf2', label: 'PF2', unit: 'Inpatient', start: '07:00', end: '15:00' },
+      { id: 'pf3', label: 'PF3', unit: 'Inpatient', start: '07:00', end: '15:00' },
+      { id: 'pf4', label: 'PF4', unit: 'Inpatient', start: '08:00', end: '16:00' },
+      { id: 'pf5', label: 'PF5', unit: 'Inpatient', start: '08:00', end: '16:00' },
+      { id: 'pf6', label: 'PF6', unit: 'Inpatient', start: '08:00', end: '16:00' }
     ];
 
     function cloneDefaultPfPresets() {
@@ -2262,7 +2262,7 @@
         const curNew = newUnitSel.value;
         newUnitSel.innerHTML = units.map(u => `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join('');
         if (curNew && units.includes(curNew)) newUnitSel.value = curNew;
-        else if (units.includes('ED')) newUnitSel.value = 'ED';
+        else if (units.includes('Inpatient')) newUnitSel.value = 'Inpatient';
       }
 
       if (!Array.isArray(state.pfPresets) || state.pfPresets.length === 0) {
@@ -2303,25 +2303,28 @@
     function applyPfPreset(id) {
       const p = (state.pfPresets || []).find(x => x.id === id);
       if (!p) return;
-      if (!getAllUnits().includes(p.unit) && p.unit) {
-        state.units.push(p.unit);
+      const targetUnit = p.unit || 'Inpatient';
+      if (!getAllUnits().includes(targetUnit)) {
+        state.units.push(targetUnit);
         populateSelectOptions();
       }
-      document.getElementById('dutyUnitSelect').value = p.unit;
-      document.getElementById('dutyUnitCustom').classList.add('hidden');
-      document.getElementById('dutyUnitCustom').required = false;
+      document.getElementById('dutyUnitSelect').value = targetUnit;
+      const customInput = document.getElementById('dutyUnitCustom');
+      customInput.value = '';
+      customInput.classList.add('hidden');
+      customInput.required = false;
       document.getElementById('dutyStart').value = p.start;
       document.getElementById('dutyEnd').value = p.end;
       syncScenarioClaimableDefault();
       updateModalPreview();
-      showToast(t('toastPfApplied', { label: p.label, unit: p.unit, start: p.start, end: p.end }));
+      showToast(t('toastPfApplied', { label: p.label, unit: targetUnit, start: p.start, end: p.end }));
     }
 
     function updatePfPreset(id) {
       const p = (state.pfPresets || []).find(x => x.id === id);
       if (!p) return;
       const label = (document.getElementById(`pf-label-${id}`)?.value || '').trim();
-      const unit = document.getElementById(`pf-unit-${id}`)?.value || 'ED';
+      const unit = document.getElementById(`pf-unit-${id}`)?.value || 'Inpatient';
       const start = document.getElementById(`pf-start-${id}`)?.value || '';
       const end = document.getElementById(`pf-end-${id}`)?.value || '';
       if (!label || !start || !end) { showToast(t('toastPfInvalid')); return; }
@@ -2336,7 +2339,7 @@
 
     function addPfPreset() {
       const label = (document.getElementById('newPfLabel').value || '').trim();
-      const unit = document.getElementById('newPfUnit').value || 'ED';
+      const unit = document.getElementById('newPfUnit').value || 'Inpatient';
       const start = document.getElementById('newPfStart').value || '';
       const end = document.getElementById('newPfEnd').value || '';
       if (!label || !start || !end) { showToast(t('toastPfInvalid')); return; }
@@ -2730,7 +2733,7 @@
           title: '1. Mula Pantas & Pratetap PF',
           color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li>Tekan <strong>+ Rekod Syif</strong> untuk mencatat syif baharu. Guna butang <strong>PF1–PF6</strong> untuk isi automatik unit <strong>ED</strong> dan masa syif (boleh disunting di <em>Tetapan</em>).</li>
+            <li>Tekan <strong>+ Rekod Syif</strong> untuk mencatat syif baharu. Guna butang <strong>PF1–PF6</strong> untuk isi automatik unit <strong>Inpatient</strong> dan masa syif (PF1–PF3: 07:00–15:00, PF4–PF6: 08:00–16:00; boleh disunting di <em>Tetapan</em>).</li>
             <li>Syif tugas menjejak <strong>Status</strong> kerja (<strong>Dirancang</strong> atau <strong>Telah Bekerja</strong>).</li>
             <li>Hari bekerja (Isnin–Jumaat) <strong>Senario 1 (13:00–22:00)</strong>, <strong>Senario 2 (08:00–13:00 / 22:00–08:00)</strong>, dan <strong>syif malam Ahad di ED (22:00–08:00)</strong> dikesan automatik sebagai <strong>0.0 jam (Rekod sahaja)</strong>.</li>
           </ul>`
@@ -2760,7 +2763,7 @@
           title: '1. Quick Start & PF Presets',
           color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li>Tap <strong>+ Log Shift</strong> to record duties. Use <strong>PF1–PF6</strong> quick-select buttons to auto-populate <strong>ED</strong> and shift times (customizable in <em>Settings</em>).</li>
+            <li>Tap <strong>+ Log Shift</strong> to record duties. Use <strong>PF1–PF6</strong> quick-select buttons to auto-populate <strong>Inpatient</strong> and shift times (PF1–PF3: 07:00–15:00, PF4–PF6: 08:00–16:00; customizable in <em>Settings</em>).</li>
             <li>Duty shifts track Work <strong>Status</strong> (<strong>Planned</strong> or <strong>Worked</strong>).</li>
             <li>Weekday (Mon–Fri) <strong>Scenario 1 (13:00–22:00)</strong>, <strong>Scenario 2 (08:00–13:00 / 22:00–08:00)</strong>, and <strong>Sunday ED night shift (22:00–08:00)</strong> auto-detect as <strong>0.0 hrs (Log Only)</strong>, with a manual override toggle inside the modal.</li>
           </ul>`
