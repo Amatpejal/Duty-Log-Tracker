@@ -27,29 +27,30 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            teal: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              200: '#99f6e4',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              900: '#134e4a',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
         }
       }
     };
   </script>
 
   <style>
+    :root {
+      --brand-primary: #0d9488;
+      --brand-primary-hover: #0f766e;
+      --brand-soft: #f0fdfa;
+      --brand-text: #ffffff;
+    }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom);
     }
+    .brand-bg { background-color: var(--brand-primary) !important; color: var(--brand-text) !important; }
+    .brand-bg:hover { background-color: var(--brand-primary-hover) !important; }
+    .brand-text-color { color: var(--brand-primary) !important; }
+    .brand-soft-bg { background-color: var(--brand-soft) !important; }
+    .dark .brand-soft-bg { background-color: rgba(15, 23, 42, 0.75) !important; }
+    .brand-border { border-color: var(--brand-primary) !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .fade-in { animation: fadeIn 0.2s ease-out; }
@@ -69,7 +70,7 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-teal-600 flex items-center justify-center shadow-sm shadow-teal-600/30 text-white">
+        <div class="w-9 h-9 shrink-0 rounded-xl brand-bg flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
@@ -109,7 +110,7 @@
     <section id="view-dashboard" class="space-y-5 fade-in">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p id="todayWeekday" class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Sunday</p>
+          <p id="todayWeekday" class="text-xs font-semibold uppercase tracking-wider brand-text-color">Sunday</p>
           <h2 id="todayDateDisplay" class="text-2xl font-extrabold tracking-tight">27 Dec 2026</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -117,7 +118,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span data-i18n="btnUseBank">Use Bank</span>
           </button>
-          <button type="button" onclick="openDutyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+          <button type="button" onclick="openDutyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl brand-bg text-xs font-bold shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span data-i18n="btnLogShift">+ Log Shift</span>
           </button>
@@ -126,37 +127,41 @@
 
       <!-- Hours Bank KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <!-- Available Hours Bank (Cross-month for TOIL, 9 hrs = 1 day default, includes Brought-Forward) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiAvailableTitle">Available Hours Bank</span>
-            <span class="p-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <p id="kpiAvailableHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
-          <div class="flex items-center justify-between gap-2 mt-0.5">
-            <p id="kpiAvailableSub" class="text-[11px] text-teal-600 dark:text-teal-400 font-semibold">0.00 days</p>
-            <button type="button" onclick="openRedeemModal(null, 'leave')" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline" data-i18n="quickUseLeave">+ Leave</button>
+        <!-- Available Hours Bank (Cross-month TOIL, friendly hours + days) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiAvailableTitle">Available Hours Bank</span>
+              <span class="p-1.5 rounded-lg brand-soft-bg brand-text-color">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <p id="kpiAvailableHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
+            <div class="flex items-center justify-between gap-2 mt-0.5">
+              <p id="kpiAvailableSub" class="text-[11px] brand-text-color font-semibold">0 hrs</p>
+              <button type="button" onclick="openRedeemModal(null, 'leave')" class="shrink-0 text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline" data-i18n="quickUseLeave">+ Leave</button>
+            </div>
           </div>
           <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
             <span id="kpiOpeningBreakdown" class="truncate">B/F: 0.0h</span>
-            <button type="button" onclick="openOpeningModal()" class="shrink-0 font-bold text-teal-600 dark:text-teal-400 hover:underline" data-i18n="btnEditOpening">Set B/F</button>
+            <button type="button" onclick="openOpeningModal()" class="shrink-0 font-bold brand-text-color hover:underline" data-i18n="btnEditOpening">Set B/F</button>
           </div>
         </div>
 
-        <!-- This Month Money Pool (RM) — ED only, capped at 8 hrs/shift, same YYYY-MM month -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiMonthMoneyTitle">This Month Money Pool (RM)</span>
-            <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <p id="kpiMonthMoneyHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
-          <div class="flex items-center justify-between gap-2 mt-0.5">
-            <p id="kpiMonthMoneySub" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">ED only · Max 8h/shift</p>
-            <button type="button" onclick="openRedeemModal(null, 'money')" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline" data-i18n="quickUseMoney">+ RM</button>
+        <!-- This Month Money Pool (RM) — ED only, max 8h/shift, same YYYY-MM -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiMonthMoneyTitle">This Month Money Pool (RM)</span>
+              <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <p id="kpiMonthMoneyHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
+            <div class="flex items-center justify-between gap-2 mt-0.5">
+              <p id="kpiMonthMoneySub" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">ED only · max 8h/shift</p>
+              <button type="button" onclick="openRedeemModal(null, 'money')" class="shrink-0 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline" data-i18n="quickUseMoney">+ RM</button>
+            </div>
           </div>
           <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiMonthMoneyRuleNote">
             ED only · 8h max/shift · same YYYY-MM
@@ -164,16 +169,16 @@
         </div>
 
         <!-- Next Scheduled Duty -->
-        <div onclick="switchTab('upcoming')" class="cursor-pointer bg-gradient-to-br from-teal-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm hover:brightness-105 transition flex flex-col justify-between">
+        <div onclick="switchTab('upcoming')" class="cursor-pointer brand-bg rounded-2xl p-4 shadow-sm hover:brightness-105 transition flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-medium text-teal-100" data-i18n="kpiNextTitle">Next Scheduled Duty</span>
-              <svg class="w-4 h-4 text-teal-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              <span class="text-xs font-medium opacity-85" data-i18n="kpiNextTitle">Next Scheduled Duty</span>
+              <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </div>
             <p id="kpiNextValue" class="text-base font-bold truncate">—</p>
-            <p id="kpiNextSub" class="text-[11px] text-teal-100 mt-1 truncate">—</p>
+            <p id="kpiNextSub" class="text-[11px] opacity-90 mt-1 truncate">—</p>
           </div>
-          <p class="text-[10px] text-teal-200/90 mt-2 pt-2 border-t border-white/15 truncate" data-i18n="tapUpcomingHint">View upcoming roster &amp; .ics export</p>
+          <p class="text-[10px] opacity-80 mt-2 pt-2 border-t border-white/20 truncate" data-i18n="tapUpcomingHint">View upcoming roster &amp; .ics export</p>
         </div>
       </div>
 
@@ -181,7 +186,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="quickPresetsTitle">Quick Duty Presets</span>
-          <button type="button" onclick="openDutyModal(null, true)" class="text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline" data-i18n="btnAddUpcoming">+ Add Upcoming Duty</button>
+          <button type="button" onclick="openDutyModal(null, true)" class="text-[11px] font-bold brand-text-color hover:underline" data-i18n="btnAddUpcoming">+ Add Upcoming Duty</button>
         </div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar">
           <button type="button" onclick="openPresetModal('pm_shift')" class="shrink-0 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 text-xs font-bold hover:brightness-95 transition" data-i18n="presetPmShift">
@@ -206,7 +211,7 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100" data-i18n="todaysEntries">Today's Entries</h3>
-          <button type="button" onclick="openDutyModal()" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline" data-i18n="addForToday">+ Add for today</button>
+          <button type="button" onclick="openDutyModal()" class="text-xs font-semibold brand-text-color hover:underline" data-i18n="addForToday">+ Add for today</button>
         </div>
         <div id="todayDutiesList" class="space-y-3"></div>
       </div>
@@ -219,7 +224,7 @@
           <h2 class="text-xl font-extrabold tracking-tight" data-i18n="upcomingTitle">Upcoming Duty List</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="upcomingSubtitle">Future manually scheduled dates &amp; times</p>
         </div>
-        <button type="button" onclick="openDutyModal(null, true)" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition" data-i18n="btnAddUpcoming">
+        <button type="button" onclick="openDutyModal(null, true)" class="text-xs font-semibold px-3.5 py-2 rounded-xl brand-bg shadow-sm transition" data-i18n="btnAddUpcoming">
           + Add Upcoming Duty
         </button>
       </div>
@@ -231,9 +236,9 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold tracking-tight" data-i18n="logsTitle">Logs &amp; Claims Ledger</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Filterable duty bank, leave redemptions &amp; ED same-month money claims</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Yearly/monthly duty bank, leave redemptions &amp; ED same-month money claims</p>
         </div>
-        <button type="button" onclick="exportCSV()" class="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition">
+        <button type="button" onclick="exportCSV()" class="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl brand-bg shadow-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span data-i18n="exportCsv">Export CSV</span>
         </button>
@@ -244,7 +249,7 @@
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="bankSummaryTitle">Hours Bank Summary</h3>
           <div class="flex items-center gap-2">
-            <span id="bankRuleLabel" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">9h = 1 day · RM 0/hr</span>
+            <span id="bankRuleLabel" class="text-[11px] font-semibold brand-text-color">9h = 1 day</span>
             <button type="button" onclick="openOpeningModal()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="btnEditOpening">Set B/F</button>
           </div>
         </div>
@@ -253,9 +258,9 @@
             <p class="text-[11px] text-indigo-700 dark:text-indigo-300" data-i18n="bankOpeningShort">Brought Fwd</p>
             <p id="bankOpeningHrs" class="text-base font-extrabold text-indigo-700 dark:text-indigo-300">0.0h</p>
           </div>
-          <div class="p-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40">
-            <p class="text-[11px] text-teal-700 dark:text-teal-300" data-i18n="bankRecorded">Claimable</p>
-            <p id="bankRecordedHrs" class="text-base font-extrabold text-teal-700 dark:text-teal-300">0.0h</p>
+          <div class="p-2.5 rounded-xl brand-soft-bg">
+            <p class="text-[11px] brand-text-color" data-i18n="bankRecorded">Claimable</p>
+            <p id="bankRecordedHrs" class="text-base font-extrabold brand-text-color">0.0h</p>
           </div>
           <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40">
             <p class="text-[11px] text-purple-700 dark:text-purple-300" data-i18n="bankLeaveUsed">Leave Used</p>
@@ -268,6 +273,7 @@
           <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50">
             <p class="text-[11px] text-amber-700 dark:text-amber-300" data-i18n="bankAvailable">Available</p>
             <p id="bankAvailableHrs" class="text-base font-extrabold text-amber-700 dark:text-amber-300">0.0h</p>
+            <p id="bankAvailableFriendly" class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 truncate">0 hrs</p>
           </div>
         </div>
         <p id="bankOpeningMeta" class="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium"></p>
@@ -277,18 +283,28 @@
       <!-- Search Box -->
       <input id="filterSearch" type="text" oninput="renderHistory()" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
 
+      <!-- Period Toggle (By Year / By Month) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+          <button id="periodBtnYear" type="button" onclick="setHistoryPeriodMode('year')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition" data-i18n="periodByYear">By Year</button>
+          <button id="periodBtnMonth" type="button" onclick="setHistoryPeriodMode('month')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition" data-i18n="periodByMonth">By Month</button>
+        </div>
+        <span id="historyPeriodBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400"></span>
+      </div>
+
       <!-- Filters -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <input id="filterMonth" type="month" onchange="renderHistory()" class="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <select id="filterYear" onchange="renderHistory()" class="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        <input id="filterMonth" type="month" onchange="renderHistory()" class="hidden w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
         <select id="filterUnit" onchange="renderHistory()" class="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
         <select id="filterMode" onchange="renderHistory()" class="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
         <select id="filterStatus" onchange="renderHistory()" class="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
       </div>
 
       <!-- Filtered Summary -->
-      <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/50 text-xs">
-        <span id="historySummaryCount" class="font-medium text-teal-800 dark:text-teal-200">0 entries</span>
-        <span id="historySummaryHours" class="font-bold text-teal-700 dark:text-teal-300">Net: 0.0 hrs</span>
+      <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl brand-soft-bg border border-slate-200/70 dark:border-slate-700/60 text-xs">
+        <span id="historySummaryCount" class="font-medium text-slate-700 dark:text-slate-200">0 entries</span>
+        <span id="historySummaryHours" class="font-bold brand-text-color">Net: 0.0 hrs</span>
       </div>
 
       <div id="historyList" class="space-y-3"></div>
@@ -307,7 +323,7 @@
     <section id="view-settings" class="hidden space-y-4 fade-in">
       <div>
         <h2 class="text-xl font-extrabold tracking-tight" data-i18n="settingsTitle">Settings</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Opening balance, TOIL ratio, Units, PF Presets, Cloud Sync &amp; backup</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Opening balance, TOIL ratio, Units, PF Presets, Theme, Cloud Sync &amp; backup</p>
       </div>
 
       <!-- Opening / Brought-Forward Hours Bank -->
@@ -375,23 +391,64 @@
             <input id="settingHourlyRate" type="number" step="0.5" min="0" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnSavePrefs">
+        <button type="button" onclick="saveSettings()" class="brand-bg px-4 py-2 rounded-xl text-xs font-bold transition" data-i18n="btnSavePrefs">
           Save Preferences
         </button>
       </div>
 
-      <!-- Manage Units (Defaults: Inpatient, ED — Add & Delete) -->
+      <!-- App Theme & Colors (Upload Image Extractor) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="themeCardTitle">App Theme &amp; Colors</h3>
+          <button type="button" onclick="resetBrandTheme()" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline" data-i18n="btnResetTheme">Reset Theme</button>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="themeCardDesc">Upload a local image (logo, banner, or photo) to extract colors offline via canvas. Your image is never uploaded.</p>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl brand-bg text-xs font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span data-i18n="btnUploadThemeImg">Upload Image</span>
+            <input type="file" accept="image/*" onchange="handleThemeImageUpload(event)" class="hidden" />
+          </label>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <label for="manualBrandColor" class="text-xs font-semibold" data-i18n="lblManualColor">Custom:</label>
+            <input id="manualBrandColor" type="color" value="#0d9488" oninput="applyBrandColor(this.value, true)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0" />
+            <span id="manualBrandHex" class="text-[11px] font-mono text-slate-600 dark:text-slate-300">#0d9488</span>
+          </div>
+        </div>
+
+        <div id="extractedSwatchesWrap" class="hidden space-y-1.5">
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="lblExtractedSwatches">Extracted Swatches:</p>
+          <div id="extractedSwatches" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="lblPresetPalettes">Quick Presets:</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyBrandColor('#0d9488', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#0d9488" title="Teal (Default)"></button>
+            <button type="button" onclick="applyBrandColor('#2563eb', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#2563eb" title="Royal Blue"></button>
+            <button type="button" onclick="applyBrandColor('#7c3aed', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#7c3aed" title="Violet"></button>
+            <button type="button" onclick="applyBrandColor('#059669', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#059669" title="Emerald"></button>
+            <button type="button" onclick="applyBrandColor('#e11d48', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#e11d48" title="Rose"></button>
+            <button type="button" onclick="applyBrandColor('#d97706', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#d97706" title="Amber"></button>
+            <button type="button" onclick="applyBrandColor('#0284c7', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#0284c7" title="Sky"></button>
+            <button type="button" onclick="applyBrandColor('#475569', true)" class="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition" style="background:#475569" title="Slate"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage Units -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="manageUnitsTitle">Manage Units</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="manageUnitsDesc">Default units are Inpatient and ED. You can add new units or delete existing ones anytime. Money (RM) claims apply strictly to ED.</p>
         <div class="flex gap-2">
           <input id="newUnitSettingInput" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <button type="button" onclick="addUnitFromSettings()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnAddUnit">+ Add</button>
+          <button type="button" onclick="addUnitFromSettings()" class="px-4 py-2 rounded-xl brand-bg text-xs font-bold transition" data-i18n="btnAddUnit">+ Add</button>
         </div>
         <div id="unitsListContainer" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Manage PF Presets (Editable PF1–PF6) -->
+      <!-- Manage PF Presets -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="managePfTitle">Manage PF Presets</h3>
@@ -404,7 +461,7 @@
           <select id="newPfUnit" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
           <input id="newPfStart" type="time" value="07:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           <input id="newPfEnd" type="time" value="15:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <button type="button" onclick="addPfPreset()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnAddPf">+ Add PF</button>
+          <button type="button" onclick="addPfPreset()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl brand-bg text-xs font-bold transition" data-i18n="btnAddPf">+ Add PF</button>
         </div>
       </div>
 
@@ -419,7 +476,7 @@
         <textarea id="firebaseConfigInput" rows="4" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }' class="w-full px-3 py-2 text-[11px] font-mono rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="saveFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnSaveConfig">Save Firebase Config</button>
+          <button type="button" onclick="saveFirebaseConfig()" class="px-3.5 py-2 rounded-xl brand-bg text-xs font-bold transition" data-i18n="btnSaveConfig">Save Firebase Config</button>
           <button type="button" onclick="clearFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition" data-i18n="btnClearConfig">Clear Config (Local Only)</button>
         </div>
 
@@ -445,7 +502,7 @@
             <button type="button" onclick="signOutGoogle()" class="px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-bold transition" data-i18n="btnSignOut">Sign Out</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnSyncNow">Sync Now</button>
+            <button type="button" onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl brand-bg text-xs font-bold transition" data-i18n="btnSyncNow">Sync Now</button>
             <button type="button" onclick="pushToCloud(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition" data-i18n="btnPushLocal">Push Local to Cloud</button>
           </div>
         </div>
@@ -455,7 +512,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="backupTitle">Data &amp; Backup</h3>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition" data-i18n="exportCsv">Export CSV</button>
+          <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl brand-bg text-xs font-semibold transition" data-i18n="exportCsv">Export CSV</button>
           <button type="button" onclick="exportJSON()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition" data-i18n="btnDownloadJson">Export JSON Backup</button>
           <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">
             <span data-i18n="btnImportJson">Import JSON Restore</span>
@@ -477,7 +534,7 @@
   </main>
 
   <!-- Floating Log Shift Button -->
-  <button type="button" onclick="openDutyModal()" class="fixed right-4 bottom-20 z-30 flex items-center gap-2 px-4 py-3.5 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-sm shadow-lg shadow-teal-600/35 transition">
+  <button type="button" onclick="openDutyModal()" class="fixed right-4 bottom-20 z-30 flex items-center gap-2 px-4 py-3.5 rounded-full brand-bg active:scale-95 font-bold text-sm shadow-lg transition">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
     <span class="hidden sm:inline" data-i18n="btnLogShiftShort">Log Shift</span>
   </button>
@@ -485,7 +542,7 @@
   <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
     <div class="max-w-4xl mx-auto grid grid-cols-5 h-16">
-      <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 text-teal-600 dark:text-teal-400 font-semibold text-[10px] sm:text-[11px] transition">
+      <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 brand-text-color font-semibold text-[10px] sm:text-[11px] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span data-i18n="navToday">Today</span>
       </button>
@@ -601,7 +658,7 @@
         <div>
           <label class="block text-xs font-semibold mb-1" data-i18n="lblUnit">Unit / Ward / Counter</label>
           <select id="dutyUnitSelect" required onchange="onUnitSelectChange()" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-          <input id="dutyUnitCustom" type="text" class="hidden mt-2 w-full px-3 py-2 text-sm rounded-xl bg-teal-50/50 dark:bg-teal-950/30 border border-teal-300 dark:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="dutyUnitCustom" type="text" class="hidden mt-2 w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-teal-300 dark:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
 
         <!-- Check-In / Check-Out & Optional Scheduled End -->
@@ -621,18 +678,18 @@
         </div>
 
         <!-- Break Deduction & Banked Hours Preview -->
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/60">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl brand-soft-bg border border-slate-200/70 dark:border-slate-700/60">
           <div class="flex items-center gap-2">
-            <label class="text-xs font-semibold text-teal-900 dark:text-teal-200" data-i18n="lblBreak">Break:</label>
-            <select id="dutyBreak" onchange="updateModalPreview()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-700">
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-200" data-i18n="lblBreak">Break:</label>
+            <select id="dutyBreak" onchange="updateModalPreview()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
               <option value="0">0 min</option>
               <option value="30">30 min</option>
               <option value="60">60 min</option>
             </select>
           </div>
           <div class="text-right">
-            <span class="text-[11px] text-teal-700 dark:text-teal-300" data-i18n="lblBankedHours">Banked Hours:</span>
-            <span id="modalNetHours" class="ml-1 text-sm font-extrabold text-teal-800 dark:text-teal-200">0.0 hrs</span>
+            <span class="text-[11px] text-slate-600 dark:text-slate-300" data-i18n="lblBankedHours">Banked Hours:</span>
+            <span id="modalNetHours" class="ml-1 text-sm font-extrabold brand-text-color">0.0 hrs</span>
           </div>
         </div>
 
@@ -648,15 +705,15 @@
           </div>
         </div>
 
-        <!-- Scenario 1/2 0-Hour Claimable Validation & Manual Override -->
+        <!-- Non-Claimable Scenario Notice & Manual Override -->
         <div id="scenarioNoticeBox" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs font-medium text-amber-800 dark:text-amber-200" data-i18n="scenarioNotice">
-          Scenario 1/2 weekday shift — 0.0 hrs added to claimable bank (Log only).
+          Scenario 1/2 weekday or Sunday ED night shift (22:00–08:00) — 0.0 hrs added to claimable bank (Log only).
         </div>
         <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <input id="dutyClaimable" type="checkbox" checked onchange="updateModalPreview()" class="mt-0.5 w-4 h-4 accent-teal-600 rounded" />
           <div class="text-xs">
             <p class="font-semibold text-slate-800 dark:text-slate-100" data-i18n="lblCountTowardBank">Count toward Available Hours Bank</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="countTowardBankHint">Auto-unchecked for weekday Scenario 1 (13:00–22:00) and Scenario 2 (08:00–13:00 / 22:00–08:00).</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="countTowardBankHint">Auto-unchecked for weekday Scenario 1 (13:00–22:00), Scenario 2 (08:00–13:00 / 22:00–08:00), and Sunday ED night shift (22:00–08:00).</p>
           </div>
         </label>
 
@@ -670,13 +727,13 @@
         <div class="flex gap-2 pt-2">
           <button type="button" id="modalDeleteBtn" onclick="deleteFromModal()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold transition" data-i18n="btnDelete">Delete</button>
           <button type="button" onclick="closeDutyModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition" data-i18n="btnCancel">Cancel</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition" data-i18n="btnSave">Save Record</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg text-xs font-bold shadow-sm transition" data-i18n="btnSave">Save Record</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== USE BANK MODAL (MINIMAL: LEAVE / TOIL OR SAME-MONTH ED MONEY / RM) ==================== -->
+  <!-- ==================== USE BANK MODAL (FRIENDLY LEAVE / TOIL & ED MONEY / RM) ==================== -->
   <div id="redeemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
@@ -690,12 +747,13 @@
         <input type="hidden" id="redeemId" />
 
         <!-- Available Balance Banner -->
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/60">
-          <div>
+        <div id="redeemBanner" class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/60">
+          <div class="min-w-0">
             <p id="redeemAvailableLabel" class="text-[11px] font-semibold text-purple-700 dark:text-purple-300" data-i18n="redeemAvailableLabel">Available Hours Bank</p>
-            <p id="redeemAvailableVal" class="text-lg font-extrabold text-purple-800 dark:text-purple-200">0.0 hrs (0.00 days)</p>
+            <p id="redeemAvailableVal" class="text-lg font-extrabold text-purple-800 dark:text-purple-200 leading-tight mt-0.5">0.0 hrs</p>
+            <p id="redeemAvailableFriendly" class="text-[11px] font-semibold text-purple-600 dark:text-purple-300 mt-0.5">0 hrs</p>
           </div>
-          <span id="redeemRatePreview" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">RM 0.00/hr</span>
+          <span id="redeemRatePreview" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0 px-2.5 py-1 rounded-full bg-white/80 dark:bg-slate-900/60">RM 0.00/hr</span>
         </div>
 
         <!-- Mode Switch: Leave (TOIL) vs Money (RM) -->
@@ -711,22 +769,30 @@
           <p id="redeemSameMonthRuleHint" class="hidden text-[11px] font-medium text-emerald-700 dark:text-emerald-300 mt-1" data-i18n="sameMonthRuleHint"></p>
         </div>
 
-        <!-- Leave Duration Pills (9h Full / 4.5h Half / Custom) -->
+        <!-- Friendly Quick-Tap Leave Duration Chips -->
         <div id="leaveDurationSection" class="space-y-2">
-          <label class="block text-xs font-semibold" data-i18n="lblLeaveDuration">Leave Duration</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="durBtnFull" onclick="setRedeemDuration('full')" class="py-2 px-2 rounded-xl text-xs font-bold border transition" data-i18n="durFullDay">Full Day</button>
-            <button type="button" id="durBtnHalf" onclick="setRedeemDuration('half')" class="py-2 px-2 rounded-xl text-xs font-bold border transition" data-i18n="durHalfDay">Half Day</button>
-            <button type="button" id="durBtnCustom" onclick="setRedeemDuration('custom')" class="py-2 px-2 rounded-xl text-xs font-bold border transition" data-i18n="durCustom">Custom</button>
+          <label class="block text-xs font-semibold" data-i18n="lblLeaveDuration">Select Leave Duration</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="durBtnHalf" onclick="setRedeemDuration('half')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">Half Day • 4h</button>
+            <button type="button" id="durBtnFull" onclick="setRedeemDuration('full')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">Full Day • 9h</button>
+            <button type="button" id="durBtnTwo" onclick="setRedeemDuration('two')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">2 Days • 18h</button>
+            <button type="button" id="durBtnCustom" onclick="setRedeemDuration('custom')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center" data-i18n="durCustom">Custom</button>
           </div>
           <div id="redeemCustomWrap" class="hidden pt-1">
             <input id="redeemCustomHours" type="number" step="0.5" min="0.5" max="500" oninput="updateRedeemPreview()" placeholder="e.g., 3.0" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
           </div>
         </div>
 
-        <!-- Money Claim Inputs -->
+        <!-- Friendly Quick-Tap Money Claim Chips & Inputs -->
         <div id="moneyClaimSection" class="hidden space-y-2.5">
-          <div class="grid grid-cols-2 gap-2.5">
+          <label class="block text-xs font-semibold" data-i18n="lblMoneyQuickChips">Quick Select Hours</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="moneyChip4" onclick="setMoneyChip('4')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">4h</button>
+            <button type="button" id="moneyChip8" onclick="setMoneyChip('8')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">8h (1 shift)</button>
+            <button type="button" id="moneyChipMax" onclick="setMoneyChip('max')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center" data-i18n="chipMaxAvail">Max Available</button>
+            <button type="button" id="moneyChipCustom" onclick="setMoneyChip('custom')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center" data-i18n="durCustom">Custom</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
             <div>
               <label class="block text-xs font-semibold mb-1" data-i18n="lblHoursToClaim">Hours to Deduct</label>
               <input id="redeemMoneyHours" type="number" step="0.5" min="0.5" max="500" oninput="syncMoneyFromHours()" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -738,10 +804,16 @@
           </div>
         </div>
 
-        <!-- Deduction Preview & Balance Warning -->
-        <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800">
-          <span class="text-slate-500 dark:text-slate-400" data-i18n="lblDeductedHours">Hours to deduct:</span>
-          <span id="redeemCalculatedHrs" class="font-extrabold text-purple-700 dark:text-purple-300">-9.0 hrs</span>
+        <!-- Live Deduction & Remaining After Claim Preview -->
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400" data-i18n="lblDeductedHours">Claiming:</span>
+            <span id="redeemCalculatedHrs" class="font-extrabold text-purple-700 dark:text-purple-300">-9.0 hrs (1 day)</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 dark:border-slate-700">
+            <span class="text-slate-500 dark:text-slate-400" data-i18n="lblRemainingAfter">Remaining after claim:</span>
+            <span id="redeemRemainingAfter" class="font-extrabold text-slate-800 dark:text-slate-100">0.0 hrs</span>
+          </div>
         </div>
         <p id="redeemBalanceWarning" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400" data-i18n="warnExceedsBalance">Note: This exceeds your available balance.</p>
 
@@ -787,10 +859,11 @@
     // ==================== CONSTANTS & STATE ====================
     const STORAGE_KEY = 'dutybank_hospital_v2';
     const LANG_KEY = 'dutylog_lang';
+    const THEME_KEY = 'dutybank_theme';
     const FB_CONFIG_KEY = 'dutybank_firebase_config_v1';
     const TODAY_STR = getLocalDateISO(new Date());
     const ADD_NEW_UNIT_VAL = '__ADD_NEW_UNIT__';
-
+    const DEFAULT_BRAND_COLOR = '#0d9488';
     const DEFAULT_UNITS = ['Inpatient', 'ED'];
     const SHIFT_TYPES = ['Weekday PM Shift', 'Weekday Split Day', 'Overnight Call', 'Weekend / PH Duty', 'Extra Shift'];
     const CLAIM_STATUSES = ['Draft', 'Submitted', 'Approved', 'Credited'];
@@ -821,11 +894,16 @@
       settings: {
         toilRatio: 9,
         hourlyRate: 0,
-        darkMode: false
+        darkMode: false,
+        brandColor: DEFAULT_BRAND_COLOR
       }
     };
 
     let currentLang = 'en';
+    let historyPeriodMode = 'year';
+    let redeemMode = 'leave';
+    let redeemDurationMode = 'full';
+    let moneyChipMode = '8';
     let fb = { ready: false, app: null, auth: null, db: null, user: null, modules: null };
 
     // ==================== BILINGUAL DICTIONARY (EN | BM) ====================
@@ -844,7 +922,7 @@
         quickUseLeave: '+ Leave',
         btnEditOpening: 'Set B/F',
         kpiMonthMoneyTitle: 'This Month Money Pool (RM)',
-        sameMonthOnlySub: 'ED only · Max 8h/shift',
+        sameMonthOnlySub: 'ED only · max 8h/shift',
         quickUseMoney: '+ RM',
         kpiMonthMoneyRuleNote: 'ED only · 8h max/shift · same YYYY-MM',
         kpiNextTitle: 'Next Scheduled Duty',
@@ -867,7 +945,7 @@
         emptyUpcomingTitle: 'No upcoming duties scheduled',
         emptyUpcomingSub: 'Tap + Add Upcoming Duty to plan future shifts.',
         logsTitle: 'Logs & Claims Ledger',
-        logsSubtitle: 'Filterable duty bank, leave redemptions & ED same-month money claims',
+        logsSubtitle: 'Yearly/monthly duty bank, leave redemptions & ED same-month money claims',
         bankSummaryTitle: 'Hours Bank Summary',
         bankOpeningShort: 'Brought Fwd',
         bankRecorded: 'Claimable',
@@ -876,8 +954,12 @@
         bankAvailable: 'Available',
         bankOpeningMetaNone: 'No brought-forward hours set.',
         bankOpeningMetaSet: 'Brought forward: {hrs} hrs{asOf}{note}{elig}.',
-        bankMonthMoneyNoticePrefix: 'ED Money (RM) rule: {month} remaining pool is {hrs} hrs (max 8h/shift, same YYYY-MM).',
+        bankMonthMoneyNoticePrefix: 'ED Money (RM) rule: {month} remaining pool is {hrs} hrs ({shifts} • max 8h/shift, same YYYY-MM).',
         searchPlaceholder: 'Search unit, shift pattern, or notes...',
+        periodByYear: 'By Year',
+        periodByMonth: 'By Month',
+        allYears: 'All Years',
+        showingPeriod: 'Showing: {period}',
         allUnits: 'All Units',
         allModes: 'All Entry Types',
         modeShiftFilter: 'Duty Shifts (+)',
@@ -891,7 +973,7 @@
         guideTitle: 'Guide & Help',
         guideSubtitle: 'Quick start, Hours Bank rules, PDPA privacy & Cloud Sync',
         settingsTitle: 'Settings',
-        settingsSubtitle: 'Opening balance, TOIL ratio, Units, PF Presets, Cloud Sync & backup',
+        settingsSubtitle: 'Opening balance, TOIL ratio, Units, PF Presets, Theme, Cloud Sync & backup',
         openingTitle: 'Opening / Brought-Forward Hours Bank',
         openingDesc: 'Insert hours already accumulated before using DutyBank. Added directly to your cross-month Available Hours Bank.',
         lblOpeningHours: 'Brought-Forward Hours',
@@ -926,6 +1008,17 @@
         toastPfReset: 'PF presets reset to defaults',
         toastPfInvalid: 'Please enter a PF label, start and end time',
         toastPfApplied: 'Applied {label}: {unit} ({start}–{end})',
+        themeCardTitle: 'App Theme & Colors',
+        themeCardDesc: 'Upload a local image (logo, banner, or photo) to extract colors offline via canvas. Your image is never uploaded.',
+        btnUploadThemeImg: 'Upload Image',
+        btnResetTheme: 'Reset Theme',
+        lblManualColor: 'Custom:',
+        lblExtractedSwatches: 'Extracted Swatches:',
+        lblPresetPalettes: 'Quick Presets:',
+        toastThemeUpdated: 'Theme color updated',
+        toastThemeReset: 'Theme reset to default',
+        toastThemeExtracted: 'Extracted {count} colors from image',
+        toastThemeImgError: 'Could not read image colors',
         cloudSyncTitle: 'Cloud Sync (Firebase + Google)',
         cloudSyncDesc: 'Optional: Paste your firebaseConfig JSON/object to sync across devices with Google Sign-In (saved under users/{uid}/dutylog/data). Leave blank for offline Local Mode.',
         btnSaveConfig: 'Save Firebase Config',
@@ -953,16 +1046,16 @@
         lblPH: 'Public Holiday',
         lblShiftPattern: 'Shift Pattern',
         lblUnit: 'Unit / Ward / Counter',
-        addNewUnitOpt: '+ Add new unit...',
+        addNewUnitOpt: '+ Add new unit/ward...',
         customUnitPlaceholder: 'Type new unit name...',
         lblStart: 'Check-In',
         lblEnd: 'Check-Out',
         lblSchedEnd: 'Sched. End',
         lblBreak: 'Break:',
         lblBankedHours: 'Banked Hours:',
-        scenarioNotice: 'Scenario 1/2 weekday shift — 0.0 hrs added to claimable bank (Log only).',
+        scenarioNotice: 'Scenario 1/2 weekday or Sunday ED night shift (22:00–08:00) — 0.0 hrs added to claimable bank (Log only).',
         lblCountTowardBank: 'Count toward Available Hours Bank',
-        countTowardBankHint: 'Auto-unchecked for weekday Scenario 1 (13:00–22:00) and Scenario 2 (08:00–13:00 / 22:00–08:00).',
+        countTowardBankHint: 'Auto-unchecked for weekday Scenario 1 (13:00–22:00), Scenario 2 (08:00–13:00 / 22:00–08:00), and Sunday ED night shift (22:00–08:00).',
         badgeLogOnly: '0.0 hrs Claimable (Log Only)',
         lblState: 'Record State',
         lblStatus: 'Status',
@@ -978,13 +1071,17 @@
         badgeTonight: 'Tonight',
         badgeToday: 'Today',
         badgeTomorrow: 'Tomorrow',
+        badgeWeekend: 'Weekend',
         badgePH: 'PH',
         badgeScheduled: 'Scheduled',
         badgeLeaveUsed: 'Leave (TOIL)',
         badgeMoneyClaim: 'Money Claim (RM)',
         hrsUnit: 'hrs',
+        hrUnit: 'hr',
         daysWord: 'days',
         dayWord: 'day',
+        shiftWord: 'shift',
+        shiftsWord: 'shifts',
         redeemModalTitle: 'Use Bank',
         redeemModalEditTitle: 'Edit Bank Redemption',
         redeemAvailableLabel: 'Available Hours Bank',
@@ -993,13 +1090,17 @@
         modeMoney: 'Claim as Money (RM)',
         lblClaimDate: 'Date',
         sameMonthRuleHint: 'Money (RM) applies strictly to ED shifts (max 8.0 hrs/shift) within the exact same YYYY-MM month.',
-        lblLeaveDuration: 'Leave Duration',
+        lblLeaveDuration: 'Select Leave Duration',
+        lblMoneyQuickChips: 'Quick Select Hours',
         durFullDay: 'Full Day',
         durHalfDay: 'Half Day',
+        durTwoDays: '2 Days',
         durCustom: 'Custom',
+        chipMaxAvail: 'Max Available',
         lblHoursToClaim: 'Hours to Deduct',
         lblMoneyAmount: 'Amount (RM)',
-        lblDeductedHours: 'Hours to deduct:',
+        lblDeductedHours: 'Claiming:',
+        lblRemainingAfter: 'Remaining after claim:',
         warnExceedsBalance: 'Note: This exceeds your available balance.',
         warnExceedsMonthMoney: 'Blocked: ED Money (RM) claim exceeds {month} eligible pool ({avail} hrs available).',
         lblLeaveNote: 'Note / Ref (Optional, PDPA-safe)',
@@ -1070,7 +1171,7 @@
         quickUseLeave: '+ Cuti',
         btnEditOpening: 'Tetap B/H',
         kpiMonthMoneyTitle: 'Kolam Wang Bulan Ini (RM)',
-        sameMonthOnlySub: 'ED sahaja · Maks 8j/syif',
+        sameMonthOnlySub: 'ED sahaja · maks 8j/syif',
         quickUseMoney: '+ RM',
         kpiMonthMoneyRuleNote: 'ED sahaja · maks 8j/syif · bulan YYYY-MM sama',
         kpiNextTitle: 'Tugas Akan Datang',
@@ -1093,7 +1194,7 @@
         emptyUpcomingTitle: 'Tiada tugas akan datang',
         emptyUpcomingSub: 'Tekan + Jadual Tugas untuk rancang syif.',
         logsTitle: 'Lejar Log & Tuntutan',
-        logsSubtitle: 'Bank jam, penebusan cuti & tuntutan wang ED bulan sama',
+        logsSubtitle: 'Bank jam tahunan/bulanan, cuti & tuntutan wang ED bulan sama',
         bankSummaryTitle: 'Ringkasan Bank Jam',
         bankOpeningShort: 'Bawaan (B/H)',
         bankRecorded: 'Boleh Tuntut',
@@ -1102,8 +1203,12 @@
         bankAvailable: 'Tersedia',
         bankOpeningMetaNone: 'Tiada jam bawaan (B/H) ditetapkan.',
         bankOpeningMetaSet: 'Bawaan (B/H): {hrs} jam{asOf}{note}{elig}.',
-        bankMonthMoneyNoticePrefix: 'Aturan Wang (RM) ED: baki {month} ialah {hrs} jam (maks 8j/syif, YYYY-MM sama).',
+        bankMonthMoneyNoticePrefix: 'Aturan Wang (RM) ED: baki {month} ialah {hrs} jam ({shifts} • maks 8j/syif, YYYY-MM sama).',
         searchPlaceholder: 'Cari unit, corak syif, atau nota...',
+        periodByYear: 'Ikut Tahun',
+        periodByMonth: 'Ikut Bulan',
+        allYears: 'Semua Tahun',
+        showingPeriod: 'Paparan: {period}',
         allUnits: 'Semua Unit',
         allModes: 'Semua Jenis Rekod',
         modeShiftFilter: 'Syif Tugas (+)',
@@ -1117,7 +1222,7 @@
         guideTitle: 'Panduan & Bantuan',
         guideSubtitle: 'Mula pantas, aturan Bank Jam, privasi PDPA & Segerak Awan',
         settingsTitle: 'Tetapan',
-        settingsSubtitle: 'Baki bawaan, nisbah TOIL, Unit, Pratetap PF, Segerak Awan & sandaran',
+        settingsSubtitle: 'Baki bawaan, nisbah TOIL, Unit, Pratetap PF, Tema, Segerak Awan & sandaran',
         openingTitle: 'Baki Awal / Jam Bawaan (B/H)',
         openingDesc: 'Masukkan jam yang sudah terkumpul sebelum menggunakan DutyBank. Ditambah terus ke Baki Bank Jam rentas bulan.',
         lblOpeningHours: 'Jam Bawaan (B/H)',
@@ -1152,6 +1257,17 @@
         toastPfReset: 'Pratetap PF ditetapkan semula',
         toastPfInvalid: 'Sila masukkan label PF, masa mula dan masa tamat',
         toastPfApplied: '{label} digunakan: {unit} ({start}–{end})',
+        themeCardTitle: 'Tema & Warna Aplikasi',
+        themeCardDesc: 'Muat naik imej tempatan (logo, sepanduk, atau foto) untuk ekstrak warna secara luar talian melalui kanvas. Imej anda tidak pernah dimuat naik.',
+        btnUploadThemeImg: 'Muat Naik Imej',
+        btnResetTheme: 'Set Semula Tema',
+        lblManualColor: 'Pilihan:',
+        lblExtractedSwatches: 'Warna Diekstrak:',
+        lblPresetPalettes: 'Pratetap Pantas:',
+        toastThemeUpdated: 'Warna tema dikemas kini',
+        toastThemeReset: 'Tema ditetapkan semula ke lalai',
+        toastThemeExtracted: '{count} warna berjaya diekstrak dari imej',
+        toastThemeImgError: 'Gagal membaca warna imej',
         cloudSyncTitle: 'Segerak Awan (Firebase + Google)',
         cloudSyncDesc: 'Pilihan: Tampal JSON/objek firebaseConfig untuk segerak guna Log Masuk Google (disimpan di users/{uid}/dutylog/data). Biarkan kosong untuk Mod Tempatan.',
         btnSaveConfig: 'Simpan Konfigurasi Firebase',
@@ -1179,16 +1295,16 @@
         lblPH: 'Cuti Umum',
         lblShiftPattern: 'Corak Syif',
         lblUnit: 'Unit / Wad / Kaunter',
-        addNewUnitOpt: '+ Tambah unit baharu...',
+        addNewUnitOpt: '+ Tambah unit/wad baharu...',
         customUnitPlaceholder: 'Taip nama unit baharu...',
         lblStart: 'Daftar Masuk',
         lblEnd: 'Daftar Keluar',
         lblSchedEnd: 'Tamat Jadual',
         lblBreak: 'Rehat:',
         lblBankedHours: 'Jam Masuk Bank:',
-        scenarioNotice: 'Syif hari bekerja Senario 1/2 — 0.0 jam ditambah ke bank tuntutan (Rekod sahaja).',
+        scenarioNotice: 'Syif hari bekerja Senario 1/2 atau syif malam Ahad di ED (22:00–08:00) — 0.0 jam ditambah ke bank tuntutan (Rekod sahaja).',
         lblCountTowardBank: 'Kira ke dalam Bank Jam Tersedia',
-        countTowardBankHint: 'Dinyahpilih secara automatik untuk hari bekerja Senario 1 (13:00–22:00) dan Senario 2 (08:00–13:00 / 22:00–08:00).',
+        countTowardBankHint: 'Dinyahpilih secara automatik untuk hari bekerja Senario 1 (13:00–22:00), Senario 2 (08:00–13:00 / 22:00–08:00), dan syif malam Ahad di ED (22:00–08:00).',
         badgeLogOnly: '0.0 jam Boleh Tuntut (Rekod Sahaja)',
         lblState: 'Keadaan Rekod',
         lblStatus: 'Status',
@@ -1204,13 +1320,17 @@
         badgeTonight: 'Malam Ini',
         badgeToday: 'Hari Ini',
         badgeTomorrow: 'Esok',
+        badgeWeekend: 'Hujung Minggu',
         badgePH: 'Cuti Umum',
         badgeScheduled: 'Dijadualkan',
         badgeLeaveUsed: 'Cuti (TOIL)',
         badgeMoneyClaim: 'Tuntutan Wang (RM)',
         hrsUnit: 'jam',
+        hrUnit: 'jam',
         daysWord: 'hari',
         dayWord: 'hari',
+        shiftWord: 'syif',
+        shiftsWord: 'syif',
         redeemModalTitle: 'Guna Bank',
         redeemModalEditTitle: 'Sunting Penebusan Bank',
         redeemAvailableLabel: 'Baki Bank Jam Tersedia',
@@ -1219,13 +1339,17 @@
         modeMoney: 'Tuntut Wang (RM)',
         lblClaimDate: 'Tarikh',
         sameMonthRuleHint: 'Wang (RM) hanya terpakai untuk syif ED (maks 8.0 jam/syif) dalam bulan YYYY-MM yang sama.',
-        lblLeaveDuration: 'Tempoh Cuti',
+        lblLeaveDuration: 'Pilih Tempoh Cuti',
+        lblMoneyQuickChips: 'Pilih Pantas Jam',
         durFullDay: 'Sehari Penuh',
         durHalfDay: 'Separuh Hari',
+        durTwoDays: '2 Hari',
         durCustom: 'Tersuai',
+        chipMaxAvail: 'Maks Tersedia',
         lblHoursToClaim: 'Jam Ditolak',
         lblMoneyAmount: 'Jumlah (RM)',
-        lblDeductedHours: 'Jam akan ditolak:',
+        lblDeductedHours: 'Ditebus:',
+        lblRemainingAfter: 'Baki selepas tebusan:',
         warnExceedsBalance: 'Nota: Ini melebihi baki bank jam tersedia anda.',
         warnExceedsMonthMoney: 'Disekat: Tuntutan Wang (RM) ED melebihi kolam layak {month} ({avail} jam tersedia).',
         lblLeaveNote: 'Nota / Rujukan (Pilihan, Selamat PDPA)',
@@ -1296,11 +1420,52 @@
       return (I18N[currentLang] && I18N[currentLang][group] && I18N[currentLang][group][val]) || val;
     }
 
+    // ==================== FRIENDLY HOURS FORMATTERS ====================
+    function formatNumClean(n) {
+      const rounded = Math.round(n * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    }
+
+    /**
+     * Converts hours into friendly Leave (TOIL) days + remaining hours
+     * Example (ratio=9): 18 -> "2 days", 13.5 -> "1 day 4.5 hrs", 4.5 -> "4.5 hrs"
+     */
+    function formatFriendlyLeave(hours, ratio = null) {
+      const r = Math.max(1, Number(ratio || state.settings.toilRatio) || 9);
+      const absH = Math.abs(Number(hours) || 0);
+      const sign = hours < -1e-6 ? '-' : '';
+      if (absH < 0.05) return `0 ${t('hrsUnit')}`;
+      const days = Math.floor((absH + 1e-6) / r);
+      const rem = Math.round((absH - days * r) * 10) / 10;
+      const parts = [];
+      if (days > 0) parts.push(`${days} ${days === 1 ? t('dayWord') : t('daysWord')}`);
+      if (rem > 0.05) parts.push(`${formatNumClean(rem)} ${rem === 1 ? t('hrUnit') : t('hrsUnit')}`);
+      return `${sign}${parts.join(' ')}`;
+    }
+
+    function formatHoursWithLeave(hours, ratio = null) {
+      const h = Number(hours) || 0;
+      const hStr = `${h.toFixed(1)} ${t('hrsUnit')}`;
+      const friendly = formatFriendlyLeave(h, ratio);
+      if (Math.abs(h) < 0.05 || friendly === `${formatNumClean(h)} ${t('hrsUnit')}` || friendly === `${formatNumClean(h)} ${t('hrUnit')}`) {
+        return hStr;
+      }
+      return `${hStr} (${friendly})`;
+    }
+
+    function formatMoneyShiftsHint(hours) {
+      const h = Math.max(0, Number(hours) || 0);
+      if (h < 0.05) return `0 ${t('shiftsWord')} • max 8h/${t('shiftWord')}`;
+      const shifts = Math.round((h / 8) * 10) / 10;
+      const sLabel = shifts === 1 ? t('shiftWord') : t('shiftsWord');
+      return `${formatNumClean(shifts)} ${sLabel} • max 8h/${t('shiftWord')}`;
+    }
+
+    // ==================== HELPERS & BUSINESS RULES ====================
     function getAllUnits() {
       return Array.isArray(state.units) && state.units.length > 0 ? state.units : [...DEFAULT_UNITS];
     }
 
-    // ==================== HELPERS & BUSINESS RULES ====================
     function escapeHTML(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1358,22 +1523,36 @@
 
     function isWeekdayISO(iso) {
       if (!iso) return false;
-      const d = new Date(iso + 'T00:00:00');
-      const day = d.getDay();
+      const day = new Date(iso + 'T00:00:00').getDay();
       return day >= 1 && day <= 5;
     }
 
+    function isWeekendISO(iso) {
+      if (!iso) return false;
+      const day = new Date(iso + 'T00:00:00').getDay();
+      return day === 0 || day === 6;
+    }
+
     /**
-     * Rule 1: Scenario 1 (weekday Mon–Fri 13:00–22:00) and
-     * Scenario 2 (weekday Mon–Fri split 08:00–13:00 or overnight 22:00–08:00)
-     * auto-detect as non-claimable 0.0 hrs (Log Only).
+     * Non-claimable 0.0 hrs (Log Only) scenarios:
+     * 1) Weekday (Mon–Fri): 13:00–22:00, 08:00–13:00, or 22:00–08:00
+     * 2) Sunday (day === 0) at ED: 22:00–08:00
      */
     function isNonClaimableScenario(entry) {
-      if (!entry || getEntryKind(entry) !== 'shift') return false;
-      if (!isWeekdayISO(entry.date)) return false;
+      if (!entry || getEntryKind(entry) !== 'shift' || !entry.date) return false;
       const s = entry.start || '';
       const e = entry.end || '';
-      return (s === '13:00' && e === '22:00') || (s === '08:00' && e === '13:00') || (s === '22:00' && e === '08:00');
+      const unitUpper = String(entry.unit || '').trim().toUpperCase();
+      const day = new Date(entry.date + 'T00:00:00').getDay();
+      if (isWeekdayISO(entry.date)) {
+        if ((s === '13:00' && e === '22:00') || (s === '08:00' && e === '13:00') || (s === '22:00' && e === '08:00')) {
+          return true;
+        }
+      }
+      if (day === 0 && unitUpper === 'ED' && s === '22:00' && e === '08:00') {
+        return true;
+      }
+      return false;
     }
 
     function isEntryClaimable(d) {
@@ -1413,14 +1592,11 @@
       const available = opening + recorded - leaveUsed - moneyUsedHours;
       const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
       const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
-      return { opening, recorded, leaveUsed, moneyUsedHours, moneyAmount, available, days: available / ratio, ratio, rate };
+      return { opening, recorded, leaveUsed, moneyUsedHours, moneyAmount, available, ratio, rate };
     }
 
     /**
-     * Rule 3: Money (RM) claims are restricted strictly to:
-     * - Unit === 'ED'
-     * - Max 8.0 hrs per shift (Math.min(netHours, 8))
-     * - Exact same YYYY-MM month
+     * Money (RM) claims: ED-only, max 8.0 hrs/shift, exact same YYYY-MM month
      */
     function getMonthMoneyPool(ym, excludeId = null) {
       if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return 0;
@@ -1455,6 +1631,13 @@
       } catch (e) { /* ignore */ }
 
       try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme && /^#[0-9a-fA-F]{6}$/.test(savedTheme)) {
+          state.settings.brandColor = savedTheme;
+        }
+      } catch (e) { /* ignore */ }
+
+      try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1464,99 +1647,91 @@
             state.pfPresets = Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0
               ? parsed.pfPresets.filter(isValidPfPreset)
               : cloneDefaultPfPresets();
-            state.openingBalance = { ...state.openingBalance, ...(parsed.openingBalance || {}) };
+            state.openingBalance = {
+              hours: 0,
+              asOfDate: '',
+              note: '',
+              moneyEligible: false,
+              ...(parsed.openingBalance || {})
+            };
             state.settings = { ...state.settings, ...(parsed.settings || {}) };
             return;
           }
         }
-      } catch (e) { /* fallback */ }
+      } catch (e) {
+        console.error('loadData error:', e);
+      }
+
       seedSampleData();
       saveLocalOnly();
     }
 
     function saveLocalOnly() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('saveLocalOnly error:', e);
+      }
     }
 
     function saveData() {
       saveLocalOnly();
-      if (fb.user && fb.db) pushToCloud(false);
+      if (fb.user && fb.db && fb.modules) {
+        pushToCloud(false);
+      }
     }
 
     function seedSampleData() {
+      const tomorrow = addDaysISO(TODAY_STR, 1);
+      const twoDaysAgo = addDaysISO(TODAY_STR, -2);
       state.units = [...DEFAULT_UNITS];
       state.pfPresets = cloneDefaultPfPresets();
       state.openingBalance = {
         hours: 9,
         asOfDate: addDaysISO(TODAY_STR, -30),
-        note: 'Prior department balance',
+        note: 'Brought-forward from previous sheet',
         moneyEligible: false
       };
       state.duties = [
         {
-          id: 'sample-ed-weekend',
+          id: 'sample-1',
           kind: 'shift',
-          date: TODAY_STR,
+          date: twoDaysAgo,
           isPH: false,
-          type: 'Weekend / PH Duty',
+          type: 'Extra Shift',
           unit: 'ED',
-          schedEnd: '15:00',
           start: '07:00',
-          end: '15:00',
+          end: '16:00',
+          schedEnd: '15:00',
           breakMins: 0,
           claimable: true,
           state: 'Completed',
           claimStatus: 'Approved',
-          note: 'PF1 — ED weekend shift (8h eligible for RM or Leave)'
+          note: 'ED PF1 cover (9h logged, 8h max eligible for RM)'
         },
         {
-          id: 'sample-pm-log',
+          id: 'sample-2',
           kind: 'shift',
-          date: addDaysISO(TODAY_STR, -2),
+          date: tomorrow,
           isPH: false,
           type: 'Weekday PM Shift',
           unit: 'Inpatient',
-          schedEnd: '22:00',
           start: '13:00',
           end: '22:00',
+          schedEnd: '',
           breakMins: 0,
-          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '13:00', end: '22:00' }),
-          state: 'Completed',
-          claimStatus: 'Approved',
-          note: 'Scenario 1 — Weekday PM (Log only if weekday)'
-        },
-        {
-          id: 'sample-leave',
-          kind: 'leave_claim',
-          date: addDaysISO(TODAY_STR, -5),
-          hours: 4.5,
-          state: 'Completed',
-          claimStatus: 'Approved',
-          note: 'Half-day replacement leave (4.5h)'
-        },
-        {
-          id: 'sample-upcoming',
-          kind: 'shift',
-          date: addDaysISO(TODAY_STR, 1),
-          isPH: false,
-          type: 'Overnight Call',
-          unit: 'ED',
-          schedEnd: '08:00',
-          start: '22:00',
-          end: '08:00',
-          breakMins: 0,
-          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, 1), start: '22:00', end: '08:00' }),
+          claimable: false,
           state: 'Scheduled',
           claimStatus: 'Draft',
-          note: 'Scheduled overnight duty'
+          note: 'Rostered Scenario 1 shift (0.0 hrs claimable)'
         }
       ];
     }
 
-    // ==================== OPTIONAL FIREBASE v10 + GOOGLE SIGN-IN ====================
+    // ==================== FIREBASE CLOUD SYNC ====================
     function parseFirebaseConfig(raw) {
-      const cleaned = String(raw || '').trim();
-      if (!cleaned) return null;
+      if (!raw || !raw.trim()) return null;
+      const cleaned = raw.trim();
       try {
         return JSON.parse(cleaned);
       } catch (e) {
@@ -1700,6 +1875,7 @@
             state.settings = { ...state.settings, ...(data.settings || {}) };
             saveLocalOnly();
             applyTheme(state.settings.darkMode);
+            if (state.settings.brandColor) applyBrandColor(state.settings.brandColor, false);
             applyLanguage();
             renderAll();
             showToast(t('toastCloudSynced'));
@@ -1753,10 +1929,10 @@
       const btnEN = document.getElementById('langBtnEN');
       const btnBM = document.getElementById('langBtnBM');
       if (currentLang === 'en') {
-        btnEN.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm transition';
+        btnEN.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition';
         btnBM.className = 'px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
       } else {
-        btnBM.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm transition';
+        btnBM.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition';
         btnEN.className = 'px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
       }
 
@@ -1775,16 +1951,47 @@
       document.getElementById('redeemNote').placeholder = t('redeemNotePlaceholder');
 
       populateSelectOptions();
+      updateLeaveChipLabels();
       renderTodayHeader();
       renderGuide();
       updateSyncUI();
     }
 
+    function updateLeaveChipLabels() {
+      const r = Math.max(1, Number(state.settings.toilRatio) || 9);
+      const half = getHalfDayHours(r);
+      const two = Math.round((r * 2) * 10) / 10;
+      const hUnitShort = currentLang === 'bm' ? 'j' : 'h';
+      document.getElementById('durBtnHalf').textContent = `${t('durHalfDay')} • ${formatNumClean(half)}${hUnitShort}`;
+      document.getElementById('durBtnFull').textContent = `${t('durFullDay')} • ${formatNumClean(r)}${hUnitShort}`;
+      document.getElementById('durBtnTwo').textContent = `${t('durTwoDays')} • ${formatNumClean(two)}${hUnitShort}`;
+      document.getElementById('moneyChip8').textContent = `8${hUnitShort} (1 ${t('shiftWord')})`;
+    }
+
+    function getHalfDayHours(ratio = null) {
+      const r = Math.max(1, Number(ratio || state.settings.toilRatio) || 9);
+      return Math.round(Math.min(r / 2, 4) * 100) / 100;
+    }
+
     function populateSelectOptions() {
       const units = getAllUnits();
+      const fYear = document.getElementById('filterYear').value;
       const fUnit = document.getElementById('filterUnit').value;
       const fMode = document.getElementById('filterMode').value;
       const fStatus = document.getElementById('filterStatus').value;
+
+      const curYear = TODAY_STR.slice(0, 4);
+      const yearSet = new Set([curYear]);
+      state.duties.forEach(d => {
+        if (d.date && /^\d{4}/.test(d.date)) yearSet.add(d.date.slice(0, 4));
+      });
+      const years = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      const yearSel = document.getElementById('filterYear');
+      yearSel.innerHTML =
+        `<option value="">${escapeHTML(t('allYears'))}</option>` +
+        years.map(y => `<option value="${escapeHTML(y)}">${escapeHTML(y)}</option>`).join('');
+      if (fYear === '' || years.includes(fYear)) yearSel.value = fYear;
+      else yearSel.value = curYear;
 
       document.getElementById('filterUnit').innerHTML =
         `<option value="">${escapeHTML(t('allUnits'))}</option>` +
@@ -1838,7 +2045,149 @@
       saveData();
     }
 
-    // ==================== UNITS MANAGEMENT (ADD & DELETE) ====================
+    // ==================== CUSTOM IMAGE THEME EXTRACTOR ====================
+    function hexToRgb(hex) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return { r: 13, g: 148, b: 136 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function darkenHex(hex, amount = 0.16) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r * (1 - amount), g * (1 - amount), b * (1 - amount));
+    }
+
+    function lightenHex(hex, amount = 0.9) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount);
+    }
+
+    function getContrastText(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 150 ? '#0f172a' : '#ffffff';
+    }
+
+    function applyBrandColor(hex, shouldSave = false) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      const root = document.documentElement;
+      root.style.setProperty('--brand-primary', hex);
+      root.style.setProperty('--brand-primary-hover', darkenHex(hex, 0.18));
+      root.style.setProperty('--brand-soft', lightenHex(hex, 0.9));
+      root.style.setProperty('--brand-text', getContrastText(hex));
+
+      const picker = document.getElementById('manualBrandColor');
+      const hexLabel = document.getElementById('manualBrandHex');
+      if (picker) picker.value = hex;
+      if (hexLabel) hexLabel.textContent = hex.toLowerCase();
+
+      if (shouldSave) {
+        state.settings.brandColor = hex;
+        try { localStorage.setItem(THEME_KEY, hex); } catch (e) { /* ignore */ }
+        saveData();
+        showToast(t('toastThemeUpdated'));
+      }
+    }
+
+    function resetBrandTheme() {
+      applyBrandColor(DEFAULT_BRAND_COLOR, false);
+      state.settings.brandColor = DEFAULT_BRAND_COLOR;
+      try { localStorage.setItem(THEME_KEY, DEFAULT_BRAND_COLOR); } catch (e) { /* ignore */ }
+      saveData();
+      showToast(t('toastThemeReset'));
+    }
+
+    function handleThemeImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const maxDim = 64;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const buckets = {};
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+              if (a < 180) continue;
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              const brightness = (r + g + b) / 3;
+              if (brightness < 35 || brightness > 230) continue;
+              if (maxC - minC < 22) continue;
+              const qR = Math.round(r / 24) * 24;
+              const qG = Math.round(g / 24) * 24;
+              const qB = Math.round(b / 24) * 24;
+              const key = `${qR},${qG},${qB}`;
+              buckets[key] = (buckets[key] || 0) + 1;
+            }
+
+            const sorted = Object.entries(buckets)
+              .sort((a, b) => b[1] - a[1])
+              .map(([k]) => {
+                const [r, g, b] = k.split(',').map(Number);
+                return rgbToHex(r, g, b);
+              });
+
+            const unique = [];
+            for (const hex of sorted) {
+              const c1 = hexToRgb(hex);
+              const tooClose = unique.some(u => {
+                const c2 = hexToRgb(u);
+                return Math.hypot(c1.r - c2.r, c1.g - c2.g, c1.b - c2.b) < 48;
+              });
+              if (!tooClose) unique.push(hex);
+              if (unique.length >= 5) break;
+            }
+
+            const wrap = document.getElementById('extractedSwatchesWrap');
+            const box = document.getElementById('extractedSwatches');
+            if (unique.length === 0) {
+              showToast(t('toastThemeImgError'));
+              return;
+            }
+            box.innerHTML = unique.map(hex => `
+              <button type="button" onclick="applyBrandColor('${hex}', true)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:scale-105 transition text-[11px] font-mono">
+                <span class="w-4 h-4 rounded-full shadow-sm" style="background:${hex}"></span>
+                ${hex}
+              </button>
+            `).join('');
+            wrap.classList.remove('hidden');
+            applyBrandColor(unique[0], true);
+            showToast(t('toastThemeExtracted', { count: unique.length }));
+          } catch (err) {
+            showToast(t('toastThemeImgError'));
+          } finally {
+            event.target.value = '';
+          }
+        };
+        img.onerror = () => {
+          showToast(t('toastThemeImgError'));
+          event.target.value = '';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== UNITS MANAGEMENT ====================
     function onUnitSelectChange() {
       const sel = document.getElementById('dutyUnitSelect');
       const customInput = document.getElementById('dutyUnitCustom');
@@ -1850,6 +2199,8 @@
         customInput.classList.add('hidden');
         customInput.required = false;
       }
+      syncScenarioClaimableDefault();
+      updateModalPreview();
     }
 
     function addUnitFromSettings() {
@@ -1886,14 +2237,14 @@
         return;
       }
       container.innerHTML = units.map(u => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200/70 dark:border-teal-800/60">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold brand-soft-bg brand-text-color border border-slate-200/70 dark:border-slate-700/60">
           ${escapeHTML(u)}
-          <button type="button" onclick="deleteUnit('${escapeHTML(u).replace(/'/g, "\\'")}')" class="text-teal-600 hover:text-rose-600 font-bold leading-none" aria-label="Delete">&times;</button>
+          <button type="button" onclick="deleteUnit('${escapeHTML(u).replace(/'/g, "\\'")}')" class="hover:text-rose-600 font-bold leading-none" aria-label="Delete">&times;</button>
         </span>
       `).join('');
     }
 
-    // ==================== PF PRESETS (EDITABLE IN SETTINGS) ====================
+    // ==================== PF PRESETS ====================
     function renderPfPresetsSettings() {
       const container = document.getElementById('pfPresetsList');
       const newUnitSel = document.getElementById('newPfUnit');
@@ -1922,7 +2273,7 @@
             </select>
             <input type="time" id="pf-start-${escapeHTML(p.id)}" value="${escapeHTML(p.start)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             <input type="time" id="pf-end-${escapeHTML(p.id)}" value="${escapeHTML(p.end)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="button" onclick="updatePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">${escapeHTML(t('btnSave'))}</button>
+            <button type="button" onclick="updatePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg brand-bg text-[11px] font-bold transition">${escapeHTML(t('btnSave'))}</button>
             <button type="button" onclick="deletePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold transition">${escapeHTML(t('btnDelete'))}</button>
           </div>`;
       }).join('');
@@ -2055,6 +2406,7 @@
       renderPfPresetsSettings();
       renderModalPfButtons();
       loadSettingsForm();
+      updateLeaveChipLabels();
     }
 
     function renderTodayHeader() {
@@ -2079,15 +2431,15 @@
     function renderDashboard() {
       const bank = getBankStats();
       document.getElementById('kpiAvailableHours').innerHTML = `${bank.available.toFixed(1)} <span class="text-sm font-semibold text-slate-400">${escapeHTML(t('hrsUnit'))}</span>`;
-      document.getElementById('kpiAvailableSub').textContent = `${bank.days.toFixed(2)} ${t('daysWord')} (${bank.ratio}h/d)`;
+      document.getElementById('kpiAvailableSub').textContent = formatFriendlyLeave(bank.available, bank.ratio);
       document.getElementById('kpiOpeningBreakdown').textContent = `${t('badgeBf')}: ${bank.opening.toFixed(1)}h`;
 
       const curMonth = TODAY_STR.slice(0, 7);
       const monthMoneyPool = getMonthMoneyPool(curMonth);
       document.getElementById('kpiMonthMoneyHours').innerHTML = `${monthMoneyPool.toFixed(1)} <span class="text-sm font-semibold text-slate-400">${escapeHTML(t('hrsUnit'))}</span>`;
       document.getElementById('kpiMonthMoneySub').textContent = bank.rate > 0
-        ? `${curMonth} · RM ${(monthMoneyPool * bank.rate).toFixed(0)}`
-        : `${curMonth} · ${t('sameMonthOnlySub')}`;
+        ? `RM ${(monthMoneyPool * bank.rate).toFixed(0)} • ${formatMoneyShiftsHint(monthMoneyPool)}`
+        : formatMoneyShiftsHint(monthMoneyPool);
 
       const upcoming = state.duties
         .filter(d => getEntryKind(d) === 'shift' && d.state === 'Scheduled' && d.date >= TODAY_STR)
@@ -2136,40 +2488,80 @@
         const badges = [];
         if (d.date === TODAY_STR) {
           const isNight = Number((d.start || '00:00').split(':')[0]) >= 18;
-          badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-600 text-white">${escapeHTML(isNight ? t('badgeTonight') : t('badgeToday'))}</span>`);
+          badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold brand-bg">${escapeHTML(isNight ? t('badgeTonight') : t('badgeToday'))}</span>`);
         } else if (d.date === tomorrowISO) {
           badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">${escapeHTML(t('badgeTomorrow'))}</span>`);
         }
-        if (d.isPH) badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${escapeHTML(t('badgePH'))}</span>`);
-        if (!isClaimable) badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>`);
-
+        if (isWeekendISO(d.date)) {
+          badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">${escapeHTML(t('badgeWeekend'))}</span>`);
+        }
+        if (d.isPH) {
+          badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${escapeHTML(t('badgePH'))}</span>`);
+        }
+        if (!isClaimable) {
+          badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>`);
+        }
         return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                   <span class="text-xs font-extrabold">${escapeHTML(formatDateDisplay(d.date))} (${escapeHTML(getDayName(d.date))})</span>
-                  ${badges.join(' ')}
+                  ${badges.join('')}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${escapeHTML(tMap('types', d.type))}</span>
-                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHTML(d.unit)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold brand-soft-bg brand-text-color">${escapeHTML(tMap('types', d.type))}</span>
+                  <span class="text-xs font-medium text-slate-600 dark:text-slate-300">${escapeHTML(d.unit)}</span>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-sm font-extrabold ${isClaimable ? 'text-teal-600 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}">${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
+                <p class="text-sm font-extrabold ${isClaimable ? 'brand-text-color' : 'text-amber-600 dark:text-amber-400'}">${isClaimable ? '+' + hrs.toFixed(1) : '0.0'} ${escapeHTML(t('hrsUnit'))}</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.start)}–${escapeHTML(d.end)}</p>
               </div>
             </div>
-            ${d.note ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(d.note)}</p>` : ''}
+            ${d.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.note)}</p>` : ''}
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onclick="openConfirmActualModal('${escapeHTML(d.id)}')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">${escapeHTML(t('modalConfirmActual'))}</button>
-              <button type="button" onclick="exportICS('${escapeHTML(d.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold transition">${escapeHTML(t('btnExportIcs'))}</button>
-              <button type="button" onclick="openDutyModal('${escapeHTML(d.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold transition">${escapeHTML(t('btnEdit'))}</button>
-              <button type="button" onclick="confirmDeleteDuty('${escapeHTML(d.id)}')" class="ml-auto px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-[11px] font-semibold transition">${escapeHTML(t('btnDelete'))}</button>
+              <button type="button" onclick="openConfirmActualModal('${escapeHTML(d.id)}')" class="flex-1 py-2 px-3 rounded-xl brand-bg text-[11px] font-bold transition">${escapeHTML(t('modalConfirmActual'))}</button>
+              <button type="button" onclick="exportICS('${escapeHTML(d.id)}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold transition">${escapeHTML(t('btnExportIcs'))}</button>
+              <button type="button" onclick="confirmDeleteDuty('${escapeHTML(d.id)}')" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold transition">${escapeHTML(t('btnDelete'))}</button>
             </div>
           </div>`;
       }).join('');
+    }
+
+    function setHistoryPeriodMode(mode) {
+      historyPeriodMode = mode === 'month' ? 'month' : 'year';
+      const btnYear = document.getElementById('periodBtnYear');
+      const btnMonth = document.getElementById('periodBtnMonth');
+      const activeCls = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition';
+      const idleCls = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
+      if (btnYear && btnMonth) {
+        btnYear.className = historyPeriodMode === 'year' ? activeCls : idleCls;
+        btnMonth.className = historyPeriodMode === 'month' ? activeCls : idleCls;
+      }
+      document.getElementById('filterYear').classList.toggle('hidden', historyPeriodMode !== 'year');
+      document.getElementById('filterMonth').classList.toggle('hidden', historyPeriodMode !== 'month');
+      renderHistory();
+    }
+
+    function getFilteredHistoryDuties() {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const yFilter = document.getElementById('filterYear').value;
+      const mFilter = document.getElementById('filterMonth').value;
+      const uFilter = document.getElementById('filterUnit').value;
+      const modeFilter = document.getElementById('filterMode').value;
+      const sFilter = document.getElementById('filterStatus').value;
+
+      return state.duties
+        .filter(d => {
+          if (historyPeriodMode === 'year') return !yFilter || String(d.date || '').startsWith(yFilter);
+          return !mFilter || String(d.date || '').startsWith(mFilter);
+        })
+        .filter(d => !uFilter || d.unit === uFilter)
+        .filter(d => !modeFilter || getEntryKind(d) === modeFilter)
+        .filter(d => !sFilter || d.claimStatus === sFilter)
+        .filter(d => !q || ((d.unit || '') + ' ' + (d.type || '') + ' ' + tMap('types', d.type || '') + ' ' + (d.note || '')).toLowerCase().includes(q))
+        .sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
     }
 
     function renderHistory() {
@@ -2180,6 +2572,7 @@
       document.getElementById('bankLeaveHrs').textContent = `-${bank.leaveUsed.toFixed(1)}h`;
       document.getElementById('bankMoneyVal').textContent = `RM ${bank.moneyAmount.toFixed(0)}`;
       document.getElementById('bankAvailableHrs').textContent = `${bank.available.toFixed(1)}h`;
+      document.getElementById('bankAvailableFriendly').textContent = formatFriendlyLeave(bank.available, bank.ratio);
 
       const ob = state.openingBalance || {};
       const metaEl = document.getElementById('bankOpeningMeta');
@@ -2192,34 +2585,30 @@
         metaEl.textContent = t('bankOpeningMetaNone');
       }
 
-      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const yFilter = document.getElementById('filterYear').value;
       const mFilter = document.getElementById('filterMonth').value;
-      const uFilter = document.getElementById('filterUnit').value;
-      const modeFilter = document.getElementById('filterMode').value;
-      const sFilter = document.getElementById('filterStatus').value;
+      const periodLabel = historyPeriodMode === 'year'
+        ? (yFilter || t('allYears'))
+        : (mFilter || TODAY_STR.slice(0, 7));
+      const periodBadge = document.getElementById('historyPeriodBadge');
+      if (periodBadge) periodBadge.textContent = t('showingPeriod', { period: periodLabel });
 
-      const noticeMonth = mFilter || TODAY_STR.slice(0, 7);
+      const noticeMonth = (historyPeriodMode === 'month' && mFilter) ? mFilter : TODAY_STR.slice(0, 7);
       const noticePool = getMonthMoneyPool(noticeMonth);
       document.getElementById('bankMonthMoneyNotice').textContent = t('bankMonthMoneyNoticePrefix', {
         month: noticeMonth,
-        hrs: noticePool.toFixed(1)
+        hrs: noticePool.toFixed(1),
+        shifts: formatMoneyShiftsHint(noticePool)
       });
 
-      const filtered = state.duties
-        .filter(d => !mFilter || d.date.startsWith(mFilter))
-        .filter(d => !uFilter || d.unit === uFilter)
-        .filter(d => !modeFilter || getEntryKind(d) === modeFilter)
-        .filter(d => !sFilter || d.claimStatus === sFilter)
-        .filter(d => !q || ((d.unit || '') + ' ' + (d.type || '') + ' ' + tMap('types', d.type || '') + ' ' + (d.note || '')).toLowerCase().includes(q))
-        .sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
-
+      const filtered = getFilteredHistoryDuties();
       const netHrs = filtered.reduce((sum, d) => {
         const hrs = getClaimableHours(d);
         return sum + (getEntryKind(d) === 'shift' ? hrs : -hrs);
       }, 0);
 
-      document.getElementById('historySummaryCount').textContent = `${filtered.length} ${filtered.length === 1 ? t('entryUnit') : t('entriesUnit')}`;
-      document.getElementById('historySummaryHours').textContent = `${t('netPrefix')} ${netHrs.toFixed(1)} ${t('hrsUnit')}`;
+      document.getElementById('historySummaryCount').textContent = `${periodLabel} · ${filtered.length} ${filtered.length === 1 ? t('entryUnit') : t('entriesUnit')}`;
+      document.getElementById('historySummaryHours').textContent = `${t('netPrefix')} ${formatHoursWithLeave(netHrs, bank.ratio)}`;
 
       const container = document.getElementById('historyList');
       if (filtered.length === 0) {
@@ -2232,6 +2621,7 @@
     function renderEntryCard(d, context) {
       const kind = getEntryKind(d);
       const hrs = getEntryHours(d);
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
 
       if (kind === 'leave_claim' || kind === 'money_claim') {
         const isMoney = kind === 'money_claim';
@@ -2242,6 +2632,9 @@
         const borderCls = isMoney
           ? 'border-emerald-200/80 dark:border-emerald-900/60'
           : 'border-purple-200/80 dark:border-purple-900/60';
+        const subRight = isMoney
+          ? `<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">RM ${(Number(d.amountRM) || 0).toFixed(2)} • ${escapeHTML(formatMoneyShiftsHint(hrs))}</p>`
+          : `<p class="text-[11px] font-semibold text-purple-600 dark:text-purple-300">${escapeHTML(formatFriendlyLeave(hrs, ratio))}</p>`;
 
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${borderCls} shadow-sm space-y-2.5">
@@ -2255,7 +2648,7 @@
               </div>
               <div class="text-right shrink-0">
                 <p class="text-sm font-extrabold ${isMoney ? 'text-emerald-600 dark:text-emerald-400' : 'text-purple-600 dark:text-purple-400'}">-${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
-                ${isMoney ? `<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">RM ${(Number(d.amountRM) || 0).toFixed(2)}</p>` : ''}
+                ${subRight}
               </div>
             </div>
             ${d.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.note)}</p>` : ''}
@@ -2283,12 +2676,12 @@
                 ${!isClaimable ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">${escapeHTML(tMap('types', d.type))}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold brand-soft-bg brand-text-color">${escapeHTML(tMap('types', d.type))}</span>
                 <span class="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">${escapeHTML(d.unit)}</span>
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p class="text-sm font-extrabold ${isClaimable ? 'text-teal-600 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}">${isClaimable ? '+' + hrs.toFixed(1) : '0.0'} ${escapeHTML(t('hrsUnit'))}</p>
+              <p class="text-sm font-extrabold ${isClaimable ? 'brand-text-color' : 'text-amber-600 dark:text-amber-400'}">${isClaimable ? '+' + hrs.toFixed(1) : '0.0'} ${escapeHTML(t('hrsUnit'))}</p>
               <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.start)}–${escapeHTML(d.end)}</p>
             </div>
           </div>
@@ -2313,17 +2706,17 @@
       const sections = isBM ? [
         {
           title: '1. Mula Pantas & Pratetap PF',
-          color: 'text-teal-600 dark:text-teal-400',
+          color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li>Tekan <strong>+ Rekod Syif</strong> untuk mencatat syif baharu. Guna butang <strong>PF1–PF6</strong> untuk isi automatik unit <strong>ED</strong> dan masa syif (boleh disunting di <em>Tetapan</em>).</li>
-            <li>Hari bekerja (Isnin–Jumaat) <strong>Senario 1 (13:00–22:00)</strong> dan <strong>Senario 2 (08:00–13:00 / 22:00–08:00)</strong> dikesan automatik sebagai <strong>0.0 jam (Rekod sahaja)</strong>.</li>
+            <li>Hari bekerja (Isnin–Jumaat) <strong>Senario 1 (13:00–22:00)</strong>, <strong>Senario 2 (08:00–13:00 / 22:00–08:00)</strong>, dan <strong>syif malam Ahad di ED (22:00–08:00)</strong> dikesan automatik sebagai <strong>0.0 jam (Rekod sahaja)</strong>.</li>
           </ul>`
         },
         {
           title: '2. Bank Jam, Cuti (9j = 1 Hari) & Wang (RM) ED',
           color: 'text-purple-600 dark:text-purple-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Cuti Gantian (TOIL):</strong> Menolak dari bank jam rentas bulan. Lalai: <strong>9.0 jam = 1 hari</strong> (Separuh hari = <strong>4.5 jam</strong>).</li>
+            <li><strong>Cuti Gantian (TOIL):</strong> Menolak dari bank jam rentas bulan. Lalai: <strong>9.0 jam = 1 hari</strong> (Separuh hari = <strong>maksimum 4.0 jam</strong>). Nilai dipaparkan secara mesra pengguna (cth. <em>13.5 jam (1 hari 4.5 jam)</em>).</li>
             <li><strong>Tuntutan Wang (RM):</strong> Khas untuk syif di unit <strong>ED sahaja</strong>, dihadkan kepada <strong>maksimum 8.0 jam/syif</strong>, dan mesti dituntut dalam <strong>bulan YYYY-MM yang sama</strong>.</li>
             <li><strong>Jam Bawaan (B/H):</strong> Tambah jam sedia ada sebelum guna aplikasi ini melalui <em>Tetap B/H</em> atau <em>Tetapan</em>.</li>
           </ul>`
@@ -2341,17 +2734,17 @@
       ] : [
         {
           title: '1. Quick Start & PF Presets',
-          color: 'text-teal-600 dark:text-teal-400',
+          color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li>Tap <strong>+ Log Shift</strong> to record duties. Use <strong>PF1–PF6</strong> quick-select buttons to auto-populate <strong>ED</strong> and shift times (customizable in <em>Settings</em>).</li>
-            <li>Weekday (Mon–Fri) <strong>Scenario 1 (13:00–22:00)</strong> and <strong>Scenario 2 (08:00–13:00 / 22:00–08:00)</strong> auto-detect as <strong>0.0 hrs (Log Only)</strong>, with a manual override toggle inside the modal.</li>
+            <li>Weekday (Mon–Fri) <strong>Scenario 1 (13:00–22:00)</strong>, <strong>Scenario 2 (08:00–13:00 / 22:00–08:00)</strong>, and <strong>Sunday ED night shift (22:00–08:00)</strong> auto-detect as <strong>0.0 hrs (Log Only)</strong>, with a manual override toggle inside the modal.</li>
           </ul>`
         },
         {
           title: '2. Hours Bank, Leave (9h = 1 Day) & ED Money (RM)',
           color: 'text-purple-600 dark:text-purple-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Leave (TOIL):</strong> Draws from your cross-month Available Hours Bank. Default: <strong>9.0 hrs = 1 Full Day</strong> (Half Day = <strong>4.5 hrs</strong>).</li>
+            <li><strong>Leave (TOIL):</strong> Draws from your cross-month Available Hours Bank. Default: <strong>9.0 hrs = 1 Full Day</strong> (Half Day = <strong>4.0 hrs max</strong>). Displayed in friendly hours + days (e.g., <em>13.5 hrs (1 day 4.5 hrs)</em>).</li>
             <li><strong>Money (RM) Claims:</strong> Restricted strictly to <strong>ED</strong> shifts, capped at <strong>8.0 hrs max per shift</strong>, and enforced within the exact same <strong>YYYY-MM</strong> month.</li>
             <li><strong>Brought-Forward (B/F):</strong> Insert pre-existing hours via <em>Set B/F</em> or <em>Settings</em>.</li>
           </ul>`
@@ -2385,10 +2778,10 @@
         document.getElementById(`view-${name}`).classList.toggle('hidden', name !== tab);
         const nav = document.getElementById(`nav-${name}`);
         if (name === tab) {
-          nav.classList.add('text-teal-600', 'dark:text-teal-400', 'font-semibold');
+          nav.classList.add('brand-text-color', 'font-semibold');
           nav.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
         } else {
-          nav.classList.remove('text-teal-600', 'dark:text-teal-400', 'font-semibold');
+          nav.classList.remove('brand-text-color', 'font-semibold');
           nav.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
         }
       });
@@ -2460,6 +2853,7 @@
       const candidate = {
         kind: 'shift',
         date: document.getElementById('dutyDate').value,
+        unit: document.getElementById('dutyUnitSelect').value,
         start: document.getElementById('dutyStart').value,
         end: document.getElementById('dutyEnd').value
       };
@@ -2509,6 +2903,7 @@
       const candidate = {
         kind: 'shift',
         date: document.getElementById('dutyDate').value,
+        unit: document.getElementById('dutyUnitSelect').value,
         start: document.getElementById('dutyStart').value,
         end: document.getElementById('dutyEnd').value
       };
@@ -2516,11 +2911,7 @@
       const claimable = document.getElementById('dutyClaimable').checked;
       document.getElementById('scenarioNoticeBox').classList.toggle('hidden', !isScenario);
 
-      const hrs = calcHours(
-        candidate.start,
-        candidate.end,
-        Number(document.getElementById('dutyBreak').value) || 0
-      );
+      const hrs = calcHours(candidate.start, candidate.end, Number(document.getElementById('dutyBreak').value) || 0);
       document.getElementById('modalNetHours').textContent = claimable
         ? `${hrs.toFixed(1)} ${t('hrsUnit')}`
         : `0.0 ${t('hrsUnit')} (${t('badgeLogOnly')})`;
@@ -2574,12 +2965,10 @@
       confirmDeleteDuty(id);
     }
 
-    // ==================== USE BANK MODAL (MINIMAL: LEAVE / TOIL OR ED SAME-MONTH MONEY / RM) ====================
-    let redeemMode = 'leave';
-    let redeemDurationMode = 'full';
-
+    // ==================== USE BANK MODAL (FRIENDLY CHIPS & LIVE REMAINING) ====================
     function openRedeemModal(id = null, initialMode = 'leave') {
       populateSelectOptions();
+      updateLeaveChipLabels();
       document.getElementById('redeemForm').reset();
       document.getElementById('redeemId').value = '';
       document.getElementById('redeemDeleteBtn').classList.add('hidden');
@@ -2605,10 +2994,13 @@
         if (kind === 'money') {
           document.getElementById('redeemMoneyHours').value = hrs;
           document.getElementById('redeemMoneyAmount').value = (Number(d.amountRM) || hrs * rate).toFixed(2);
+          setMoneyChip(Math.abs(hrs - 4) < 0.01 ? '4' : (Math.abs(hrs - 8) < 0.01 ? '8' : 'custom'), false);
+        } else if (Math.abs(hrs - getHalfDayHours(ratio)) < 0.01) {
+          setRedeemDuration('half');
         } else if (Math.abs(hrs - ratio) < 0.01) {
           setRedeemDuration('full');
-        } else if (Math.abs(hrs - ratio / 2) < 0.01) {
-          setRedeemDuration('half');
+        } else if (Math.abs(hrs - ratio * 2) < 0.01) {
+          setRedeemDuration('two');
         } else {
           setRedeemDuration('custom');
           document.getElementById('redeemCustomHours').value = hrs;
@@ -2619,9 +3011,11 @@
         document.getElementById('redeemStatus').value = 'Draft';
         setRedeemMode(initialMode);
         setRedeemDuration('full');
-        const defaultMoneyHrs = Math.min(8, getMonthMoneyPool(TODAY_STR.slice(0, 7)) || 8);
+        const monthPool = getMonthMoneyPool(TODAY_STR.slice(0, 7));
+        const defaultMoneyHrs = monthPool >= 8 ? 8 : (monthPool > 0 ? monthPool : 8);
         document.getElementById('redeemMoneyHours').value = defaultMoneyHrs;
         document.getElementById('redeemMoneyAmount').value = (defaultMoneyHrs * rate).toFixed(2);
+        setMoneyChip(Math.abs(defaultMoneyHrs - 8) < 0.01 ? '8' : (monthPool > 0 ? 'max' : 'custom'), false);
       }
 
       updateRedeemPreview();
@@ -2634,10 +3028,26 @@
 
     function setRedeemMode(mode) {
       redeemMode = mode === 'money' ? 'money' : 'leave';
-      const activeCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-purple-400 bg-purple-600 text-white transition';
+      const leaveActive = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-purple-500 bg-purple-600 text-white transition';
+      const moneyActive = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-600 text-white transition';
       const idleCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
-      document.getElementById('modeBtnLeave').className = redeemMode === 'leave' ? activeCls : idleCls;
-      document.getElementById('modeBtnMoney').className = redeemMode === 'money' ? activeCls : idleCls;
+      document.getElementById('modeBtnLeave').className = redeemMode === 'leave' ? leaveActive : idleCls;
+      document.getElementById('modeBtnMoney').className = redeemMode === 'money' ? moneyActive : idleCls;
+
+      const banner = document.getElementById('redeemBanner');
+      if (redeemMode === 'money') {
+        banner.className = 'flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60';
+        document.getElementById('redeemAvailableLabel').className = 'text-[11px] font-semibold text-emerald-700 dark:text-emerald-300';
+        document.getElementById('redeemAvailableVal').className = 'text-lg font-extrabold text-emerald-800 dark:text-emerald-200 leading-tight mt-0.5';
+        document.getElementById('redeemAvailableFriendly').className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 mt-0.5';
+        document.getElementById('redeemSaveBtn').className = 'flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition';
+      } else {
+        banner.className = 'flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/60';
+        document.getElementById('redeemAvailableLabel').className = 'text-[11px] font-semibold text-purple-700 dark:text-purple-300';
+        document.getElementById('redeemAvailableVal').className = 'text-lg font-extrabold text-purple-800 dark:text-purple-200 leading-tight mt-0.5';
+        document.getElementById('redeemAvailableFriendly').className = 'text-[11px] font-semibold text-purple-600 dark:text-purple-300 mt-0.5';
+        document.getElementById('redeemSaveBtn').className = 'flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition';
+      }
 
       document.getElementById('leaveDurationSection').classList.toggle('hidden', redeemMode !== 'leave');
       document.getElementById('moneyClaimSection').classList.toggle('hidden', redeemMode !== 'money');
@@ -2647,12 +3057,40 @@
 
     function setRedeemDuration(mode) {
       redeemDurationMode = mode;
-      const activeCls = 'py-2 px-2 rounded-xl text-xs font-bold border border-purple-400 bg-purple-600 text-white transition';
-      const idleCls = 'py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
-      document.getElementById('durBtnFull').className = mode === 'full' ? activeCls : idleCls;
+      const activeCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-purple-500 bg-purple-600 text-white transition text-center';
+      const idleCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition text-center';
       document.getElementById('durBtnHalf').className = mode === 'half' ? activeCls : idleCls;
+      document.getElementById('durBtnFull').className = mode === 'full' ? activeCls : idleCls;
+      document.getElementById('durBtnTwo').className = mode === 'two' ? activeCls : idleCls;
       document.getElementById('durBtnCustom').className = mode === 'custom' ? activeCls : idleCls;
       document.getElementById('redeemCustomWrap').classList.toggle('hidden', mode !== 'custom');
+      updateRedeemPreview();
+    }
+
+    function setMoneyChip(mode, applyValue = true) {
+      moneyChipMode = mode;
+      const activeCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-600 text-white transition text-center';
+      const idleCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition text-center';
+      document.getElementById('moneyChip4').className = mode === '4' ? activeCls : idleCls;
+      document.getElementById('moneyChip8').className = mode === '8' ? activeCls : idleCls;
+      document.getElementById('moneyChipMax').className = mode === 'max' ? activeCls : idleCls;
+      document.getElementById('moneyChipCustom').className = mode === 'custom' ? activeCls : idleCls;
+
+      if (applyValue) {
+        const hrsInput = document.getElementById('redeemMoneyHours');
+        const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
+        if (mode === '4') hrsInput.value = 4;
+        else if (mode === '8') hrsInput.value = 8;
+        else if (mode === 'max') {
+          const ym = (document.getElementById('redeemDate').value || TODAY_STR).slice(0, 7);
+          const editId = document.getElementById('redeemId').value || null;
+          hrsInput.value = getMonthMoneyPool(ym, editId);
+        } else {
+          hrsInput.focus();
+        }
+        const hVal = parseFloat(hrsInput.value) || 0;
+        if (rate > 0) document.getElementById('redeemMoneyAmount').value = (hVal * rate).toFixed(2);
+      }
       updateRedeemPreview();
     }
 
@@ -2660,7 +3098,7 @@
       const hrs = parseFloat(document.getElementById('redeemMoneyHours').value) || 0;
       const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
       if (rate > 0) document.getElementById('redeemMoneyAmount').value = (hrs * rate).toFixed(2);
-      updateRedeemPreview();
+      setMoneyChip(Math.abs(hrs - 4) < 0.01 ? '4' : (Math.abs(hrs - 8) < 0.01 ? '8' : 'custom'), false);
     }
 
     function getRedeemHours() {
@@ -2669,8 +3107,9 @@
         return Number.isNaN(v) ? 0 : Math.max(0, v);
       }
       const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
+      if (redeemDurationMode === 'half') return getHalfDayHours(ratio);
       if (redeemDurationMode === 'full') return ratio;
-      if (redeemDurationMode === 'half') return Math.round((ratio / 2) * 100) / 100;
+      if (redeemDurationMode === 'two') return Math.round((ratio * 2) * 100) / 100;
       const v = parseFloat(document.getElementById('redeemCustomHours').value);
       return Number.isNaN(v) ? 0 : Math.max(0, v);
     }
@@ -2684,16 +3123,24 @@
 
       const labelEl = document.getElementById('redeemAvailableLabel');
       const valEl = document.getElementById('redeemAvailableVal');
+      const friendlyEl = document.getElementById('redeemAvailableFriendly');
+      const calcEl = document.getElementById('redeemCalculatedHrs');
+      const remEl = document.getElementById('redeemRemainingAfter');
       const warnEl = document.getElementById('redeemBalanceWarning');
       const saveBtn = document.getElementById('redeemSaveBtn');
 
       document.getElementById('redeemRatePreview').textContent = `RM ${bank.rate.toFixed(2)}/hr`;
-      document.getElementById('redeemCalculatedHrs').textContent = `-${hrs.toFixed(1)} ${t('hrsUnit')}`;
 
       if (redeemMode === 'money') {
         const monthPool = getMonthMoneyPool(ym, editId || null);
+        const rem = Math.round((monthPool - hrs) * 100) / 100;
         labelEl.textContent = t('redeemMonthPoolLabel', { month: ym });
-        valEl.textContent = `${monthPool.toFixed(1)} ${t('hrsUnit')} (RM ${(monthPool * bank.rate).toFixed(2)})`;
+        valEl.textContent = `${monthPool.toFixed(1)} ${t('hrsUnit')}`;
+        friendlyEl.textContent = `${formatMoneyShiftsHint(monthPool)}${bank.rate > 0 ? ' · RM ' + (monthPool * bank.rate).toFixed(2) : ''}`;
+        calcEl.className = 'font-extrabold text-emerald-700 dark:text-emerald-300';
+        calcEl.textContent = `-${hrs.toFixed(1)} ${t('hrsUnit')} (${formatMoneyShiftsHint(hrs)})`;
+        remEl.className = rem < 0 ? 'font-extrabold text-rose-600 dark:text-rose-400' : 'font-extrabold text-emerald-700 dark:text-emerald-300';
+        remEl.textContent = `${rem.toFixed(1)} ${t('hrsUnit')} (${formatMoneyShiftsHint(Math.max(0, rem))})`;
 
         const exceeds = hrs > monthPool + 1e-6;
         warnEl.textContent = t('warnExceedsMonthMoney', { month: ym, avail: monthPool.toFixed(1) });
@@ -2707,8 +3154,14 @@
           const existing = state.duties.find(x => x.id === editId);
           if (existing && getEntryKind(existing) !== 'shift') available += getEntryHours(existing);
         }
+        const rem = Math.round((available - hrs) * 100) / 100;
         labelEl.textContent = t('redeemAvailableLabel');
-        valEl.textContent = `${available.toFixed(1)} ${t('hrsUnit')} (${(available / bank.ratio).toFixed(2)} ${t('daysWord')})`;
+        valEl.textContent = `${available.toFixed(1)} ${t('hrsUnit')}`;
+        friendlyEl.textContent = formatFriendlyLeave(available, bank.ratio);
+        calcEl.className = 'font-extrabold text-purple-700 dark:text-purple-300';
+        calcEl.textContent = `-${formatHoursWithLeave(hrs, bank.ratio)}`;
+        remEl.className = rem < 0 ? 'font-extrabold text-rose-600 dark:text-rose-400' : 'font-extrabold text-slate-800 dark:text-slate-100';
+        remEl.textContent = formatHoursWithLeave(rem, bank.ratio);
 
         const exceeds = hrs > available + 1e-6;
         warnEl.textContent = t('warnExceedsBalance');
@@ -2857,20 +3310,23 @@
     }
 
     function exportCSV() {
-      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'ED Money Eligible (Max 8h)', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
+      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'Friendly Leave Equivalent', 'ED Money Eligible (Max 8h)', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
       const ob = state.openingBalance || {};
       const obHrs = getOpeningHours();
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
+      const yFilter = document.getElementById('filterYear').value;
+      const mFilter = document.getElementById('filterMonth').value;
+      const scopeTag = historyPeriodMode === 'year' ? (yFilter || 'all-years') : (mFilter || TODAY_STR.slice(0, 7));
+
       const obRow = obHrs > 0 ? [
         ob.asOfDate || 'Opening',
         (ob.asOfDate || '').slice(0, 7),
         '',
         'Brought-Forward Balance (B/F)',
-        '',
-        '',
-        '',
-        0,
+        '', '', '', 0,
         obHrs.toFixed(2),
         obHrs.toFixed(2),
+        formatFriendlyLeave(obHrs, ratio),
         ob.moneyEligible ? obHrs.toFixed(2) : '0.00',
         '',
         'Completed',
@@ -2879,38 +3335,39 @@
         ob.note || ''
       ].map(csvCell).join(',') : null;
 
-      const rows = [...state.duties]
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .map(d => {
-          const kind = getEntryKind(d);
-          const rawHrs = getEntryHours(d);
-          const claimHrs = getClaimableHours(d);
-          const signedClaimHrs = kind === 'shift' ? claimHrs : -claimHrs;
-          const isLogOnly = kind === 'shift' && !isEntryClaimable(d);
-          const edEligibleHrs = (kind === 'shift' && claimHrs > 0 && String(d.unit || '').trim().toUpperCase() === 'ED')
-            ? Math.min(claimHrs, 8)
-            : 0;
-          return [
-            d.date,
-            (d.date || '').slice(0, 7),
-            getDayName(d.date),
-            kind === 'shift' ? (isLogOnly ? `${d.type} (Log Only)` : d.type) : (kind === 'money_claim' ? 'Money Claim (Same-Month ED)' : 'Leave (TOIL)'),
-            kind === 'shift' ? (d.unit || '') : '',
-            kind === 'shift' ? (d.start || '') : '',
-            kind === 'shift' ? (d.end || '') : '',
-            kind === 'shift' ? (d.breakMins || 0) : 0,
-            (kind === 'shift' ? rawHrs : -rawHrs).toFixed(2),
-            signedClaimHrs.toFixed(2),
-            kind === 'shift' ? edEligibleHrs.toFixed(2) : '',
-            kind === 'money_claim' ? (Number(d.amountRM) || 0).toFixed(2) : '',
-            d.state || 'Completed',
-            d.claimStatus || 'Draft',
-            d.isPH ? 'Yes' : 'No',
-            d.note || ''
-          ].map(csvCell).join(',');
-        });
+      const listToExport = getFilteredHistoryDuties().sort((a, b) => a.date.localeCompare(b.date));
+      const rows = listToExport.map(d => {
+        const kind = getEntryKind(d);
+        const rawHrs = getEntryHours(d);
+        const claimHrs = getClaimableHours(d);
+        const signedClaimHrs = kind === 'shift' ? claimHrs : -claimHrs;
+        const isLogOnly = kind === 'shift' && !isEntryClaimable(d);
+        const edEligibleHrs = (kind === 'shift' && claimHrs > 0 && String(d.unit || '').trim().toUpperCase() === 'ED')
+          ? Math.min(claimHrs, 8)
+          : 0;
+        return [
+          d.date,
+          (d.date || '').slice(0, 7),
+          getDayName(d.date),
+          kind === 'shift' ? (isLogOnly ? `${d.type} (Log Only)` : d.type) : (kind === 'money_claim' ? 'Money Claim (Same-Month ED)' : 'Leave (TOIL)'),
+          kind === 'shift' ? (d.unit || '') : '',
+          kind === 'shift' ? (d.start || '') : '',
+          kind === 'shift' ? (d.end || '') : '',
+          kind === 'shift' ? (d.breakMins || 0) : 0,
+          (kind === 'shift' ? rawHrs : -rawHrs).toFixed(2),
+          signedClaimHrs.toFixed(2),
+          kind === 'leave_claim' ? formatFriendlyLeave(-rawHrs, ratio) : (kind === 'shift' && claimHrs > 0 ? formatFriendlyLeave(claimHrs, ratio) : ''),
+          kind === 'shift' ? edEligibleHrs.toFixed(2) : '',
+          kind === 'money_claim' ? (Number(d.amountRM) || 0).toFixed(2) : '',
+          d.state || 'Completed',
+          d.claimStatus || 'Draft',
+          d.isPH ? 'Yes' : 'No',
+          d.note || ''
+        ].map(csvCell).join(',');
+      });
+
       const allRows = obRow ? [headers.map(csvCell).join(','), obRow, ...rows] : [headers.map(csvCell).join(','), ...rows];
-      downloadFile(allRows.join('\r\n'), `dutybank-${TODAY_STR}.csv`, 'text/csv;charset=utf-8;');
+      downloadFile(allRows.join('\r\n'), `dutybank-${scopeTag}.csv`, 'text/csv;charset=utf-8;');
       showToast(t('toastCsv'));
     }
 
@@ -2954,8 +3411,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed || !Array.isArray(parsed.duties)) throw new Error('Invalid');
-          const valid = parsed.duties.every(d => d && typeof d.date === 'string');
-          if (!valid) throw new Error('Schema');
+          if (!parsed.duties.every(d => d && typeof d.date === 'string')) throw new Error('Schema');
           state.duties = parsed.duties;
           state.units = Array.isArray(parsed.units) && parsed.units.length > 0 ? parsed.units : [...DEFAULT_UNITS];
           state.pfPresets = Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0
@@ -2964,6 +3420,7 @@
           state.openingBalance = { hours: 0, asOfDate: '', note: '', moneyEligible: false, ...(parsed.openingBalance || {}) };
           state.settings = { ...state.settings, ...(parsed.settings || {}) };
           applyTheme(state.settings.darkMode);
+          if (state.settings.brandColor) applyBrandColor(state.settings.brandColor, false);
           applyLanguage();
           saveData();
           renderAll();
@@ -3003,8 +3460,11 @@
     function init() {
       loadData();
       applyTheme(state.settings.darkMode);
+      applyBrandColor(state.settings.brandColor || DEFAULT_BRAND_COLOR, false);
       applyLanguage();
       document.getElementById('filterMonth').value = TODAY_STR.slice(0, 7);
+      document.getElementById('filterYear').value = TODAY_STR.slice(0, 4);
+      setHistoryPeriodMode('year');
       renderAll();
 
       const savedFb = getSavedFirebaseConfig();
