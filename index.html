@@ -693,16 +693,10 @@
           </div>
         </div>
 
-        <!-- State & Status -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1" data-i18n="lblState">Record State</label>
-            <select id="dutyState" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1" data-i18n="lblStatus">Status</label>
-            <select id="dutyClaimStatus" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-          </div>
+        <!-- Work Status (Planned / Worked) -->
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="lblWorkStatus">Status</label>
+          <select id="dutyState" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
         </div>
 
         <!-- Non-Claimable Scenario Notice & Manual Override -->
@@ -817,9 +811,9 @@
         </div>
         <p id="redeemBalanceWarning" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400" data-i18n="warnExceedsBalance">Note: This exceeds your available balance.</p>
 
-        <!-- Status -->
+        <!-- Claim Status -->
         <div>
-          <label class="block text-xs font-semibold mb-1" data-i18n="lblStatus">Status</label>
+          <label class="block text-xs font-semibold mb-1" data-i18n="lblClaimStatus">Claim Status</label>
           <select id="redeemStatus" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
         </div>
 
@@ -867,7 +861,7 @@
     const DEFAULT_UNITS = ['Inpatient', 'ED'];
     const SHIFT_TYPES = ['Weekday PM Shift', 'Weekday Split Day', 'Overnight Call', 'Weekend / PH Duty', 'Extra Shift'];
     const CLAIM_STATUSES = ['Draft', 'Submitted', 'Approved', 'Credited'];
-    const RECORD_STATES = ['Completed', 'Scheduled'];
+    const WORK_STATUSES = ['planned', 'worked'];
     const DEFAULT_PF_PRESETS = [
       { id: 'pf1', label: 'PF1', unit: 'ED', start: '07:00', end: '15:00' },
       { id: 'pf2', label: 'PF2', unit: 'ED', start: '07:00', end: '15:00' },
@@ -1055,10 +1049,10 @@
         lblBankedHours: 'Banked Hours:',
         scenarioNotice: 'Scenario 1/2 weekday or Sunday ED night shift (22:00–08:00) — 0.0 hrs added to claimable bank (Log only).',
         lblCountTowardBank: 'Count toward Available Hours Bank',
-        countTowardBankHint: 'Auto-unchecked for weekday Scenario 1 (13:00–22:00), Scenario 2 (08:00–13:00 / 22:00–08:00), and Sunday ED night shift (22:00–08:00).',
-        badgeLogOnly: '0.0 hrs Claimable (Log Only)',
-        lblState: 'Record State',
+        lblState: 'Status',
+        lblWorkStatus: 'Status',
         lblStatus: 'Status',
+        lblClaimStatus: 'Claim Status',
         lblNote: 'Notes / Ref (PDPA-safe)',
         notePlaceholder: 'e.g., ED shift, roster ref #4',
         pdpaReminder: 'Reminder: Do not enter patient names, IC/NRIC, or MRN numbers.',
@@ -1074,6 +1068,7 @@
         badgeWeekend: 'Weekend',
         badgePH: 'PH',
         badgeScheduled: 'Scheduled',
+        badgeLogOnly: 'Log Only',
         badgeLeaveUsed: 'Leave (TOIL)',
         badgeMoneyClaim: 'Money Claim (RM)',
         hrsUnit: 'hrs',
@@ -1153,8 +1148,10 @@
           'Credited': 'Credited'
         },
         states: {
-          'Completed': 'Completed',
-          'Scheduled': 'Scheduled'
+          'planned': 'Planned',
+          'worked': 'Worked',
+          'Scheduled': 'Planned',
+          'Completed': 'Worked'
         }
       },
       bm: {
@@ -1304,10 +1301,10 @@
         lblBankedHours: 'Jam Masuk Bank:',
         scenarioNotice: 'Syif hari bekerja Senario 1/2 atau syif malam Ahad di ED (22:00–08:00) — 0.0 jam ditambah ke bank tuntutan (Rekod sahaja).',
         lblCountTowardBank: 'Kira ke dalam Bank Jam Tersedia',
-        countTowardBankHint: 'Dinyahpilih secara automatik untuk hari bekerja Senario 1 (13:00–22:00), Senario 2 (08:00–13:00 / 22:00–08:00), dan syif malam Ahad di ED (22:00–08:00).',
-        badgeLogOnly: '0.0 jam Boleh Tuntut (Rekod Sahaja)',
-        lblState: 'Keadaan Rekod',
+        lblState: 'Status',
+        lblWorkStatus: 'Status',
         lblStatus: 'Status',
+        lblClaimStatus: 'Status Tuntutan',
         lblNote: 'Nota / Rujukan (Selamat PDPA)',
         notePlaceholder: 'cth: Syif ED, rujukan jadual #4',
         pdpaReminder: 'Peringatan: Jangan masukkan nama pesakit, No. IC/NRIC, atau MRN.',
@@ -1323,6 +1320,7 @@
         badgeWeekend: 'Hujung Minggu',
         badgePH: 'Cuti Umum',
         badgeScheduled: 'Dijadualkan',
+        badgeLogOnly: 'Rekod Sahaja',
         badgeLeaveUsed: 'Cuti (TOIL)',
         badgeMoneyClaim: 'Tuntutan Wang (RM)',
         hrsUnit: 'jam',
@@ -1402,8 +1400,10 @@
           'Credited': 'Dikreditkan'
         },
         states: {
-          'Completed': 'Selesai',
-          'Scheduled': 'Dijadualkan'
+          'planned': 'Dirancang',
+          'worked': 'Telah Bekerja',
+          'Scheduled': 'Dirancang',
+          'Completed': 'Telah Bekerja'
         }
       }
     };
@@ -1516,6 +1516,15 @@
       return 'shift';
     }
 
+    function normalizeWorkStatus(val) {
+      if (val === 'planned' || val === 'Scheduled') return 'planned';
+      return 'worked';
+    }
+
+    function isEntryWorked(d) {
+      return normalizeWorkStatus(d && d.state) === 'worked';
+    }
+
     function getEntryHours(d) {
       if (getEntryKind(d) === 'shift') return calcHours(d.start, d.end, d.breakMins);
       return Math.max(0, Number(d.hours) || 0);
@@ -1578,7 +1587,7 @@
       let moneyAmount = 0;
 
       state.duties.forEach(d => {
-        if (d.state !== 'Completed') return;
+        if (getEntryKind(d) === 'shift' && !isEntryWorked(d)) return;
         const kind = getEntryKind(d);
         const hrs = getClaimableHours(d);
         if (kind === 'shift') recorded += hrs;
@@ -1604,7 +1613,7 @@
       let claimedMoney = 0;
       state.duties.forEach(d => {
         if (excludeId && d.id === excludeId) return;
-        if (d.state !== 'Completed') return;
+        if (getEntryKind(d) === 'shift' && !isEntryWorked(d)) return;
         if (!String(d.date || '').startsWith(ym)) return;
         const kind = getEntryKind(d);
         if (kind === 'shift') {
@@ -1705,8 +1714,7 @@
           schedEnd: '15:00',
           breakMins: 0,
           claimable: true,
-          state: 'Completed',
-          claimStatus: 'Approved',
+          state: 'worked',
           note: 'ED PF1 cover (9h logged, 8h max eligible for RM)'
         },
         {
@@ -1721,8 +1729,7 @@
           schedEnd: '',
           breakMins: 0,
           claimable: false,
-          state: 'Scheduled',
-          claimStatus: 'Draft',
+          state: 'planned',
           note: 'Rostered Scenario 1 shift (0.0 hrs claimable)'
         }
       ];
@@ -2004,17 +2011,20 @@
         <option value="leave_claim">${escapeHTML(t('modeLeaveFilter'))}</option>
         <option value="money_claim">${escapeHTML(t('modeMoneyFilter'))}</option>
       `;
-      document.getElementById('filterMode').value = fMode;
-
-      document.getElementById('filterStatus').innerHTML =
-        `<option value="">${escapeHTML(t('allStatuses'))}</option>` +
-        CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
+      document.getElementById('filterStatus').innerHTML = `
+        <option value="">${escapeHTML(t('allStatuses'))}</option>
+        <optgroup label="${escapeHTML(t('lblWorkStatus'))}">
+          ${WORK_STATUSES.map(v => `<option value="work:${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('')}
+        </optgroup>
+        <optgroup label="${escapeHTML(t('lblClaimStatus'))}">
+          ${CLAIM_STATUSES.map(v => `<option value="claim:${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('')}
+        </optgroup>
+      `;
       document.getElementById('filterStatus').value = fStatus;
 
       const mType = document.getElementById('dutyType').value;
       const mUnit = document.getElementById('dutyUnitSelect').value;
       const mState = document.getElementById('dutyState').value;
-      const mStatus = document.getElementById('dutyClaimStatus').value;
       const rStatus = document.getElementById('redeemStatus').value;
 
       document.getElementById('dutyType').innerHTML = SHIFT_TYPES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('types', v))}</option>`).join('');
@@ -2025,13 +2035,10 @@
         `<option value="${ADD_NEW_UNIT_VAL}">${escapeHTML(t('addNewUnitOpt'))}</option>`;
       if (mUnit && (units.includes(mUnit) || mUnit === ADD_NEW_UNIT_VAL)) document.getElementById('dutyUnitSelect').value = mUnit;
 
-      document.getElementById('dutyState').innerHTML = RECORD_STATES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('');
-      if (mState) document.getElementById('dutyState').value = mState;
+      document.getElementById('dutyState').innerHTML = WORK_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('');
+      if (mState) document.getElementById('dutyState').value = normalizeWorkStatus(mState);
 
-      const statusHtml = CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
-      document.getElementById('dutyClaimStatus').innerHTML = statusHtml;
-      document.getElementById('redeemStatus').innerHTML = statusHtml;
-      if (mStatus) document.getElementById('dutyClaimStatus').value = mStatus;
+      document.getElementById('redeemStatus').innerHTML = CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
       if (rStatus) document.getElementById('redeemStatus').value = rStatus;
     }
 
@@ -2418,9 +2425,14 @@
 
     function getStatusClasses(status) {
       switch (status) {
+        case 'worked':
+        case 'Completed':
         case 'Approved':
         case 'Credited':
           return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+        case 'planned':
+        case 'Scheduled':
+          return 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
         case 'Submitted':
           return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
         default:
@@ -2442,7 +2454,7 @@
         : formatMoneyShiftsHint(monthMoneyPool);
 
       const upcoming = state.duties
-        .filter(d => getEntryKind(d) === 'shift' && d.state === 'Scheduled' && d.date >= TODAY_STR)
+        .filter(d => getEntryKind(d) === 'shift' && !isEntryWorked(d) && d.date >= TODAY_STR)
         .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
       if (upcoming.length > 0) {
         const next = upcoming[0];
@@ -2468,7 +2480,7 @@
 
     function renderUpcoming() {
       const upcoming = state.duties
-        .filter(d => getEntryKind(d) === 'shift' && (d.state === 'Scheduled' || d.date > TODAY_STR))
+        .filter(d => getEntryKind(d) === 'shift' && (!isEntryWorked(d) || d.date > TODAY_STR))
         .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
 
       const container = document.getElementById('upcomingDutiesList');
@@ -2559,7 +2571,17 @@
         })
         .filter(d => !uFilter || d.unit === uFilter)
         .filter(d => !modeFilter || getEntryKind(d) === modeFilter)
-        .filter(d => !sFilter || d.claimStatus === sFilter)
+        .filter(d => {
+          if (!sFilter) return true;
+          const kind = getEntryKind(d);
+          if (sFilter.startsWith('work:')) {
+            return kind === 'shift' && normalizeWorkStatus(d.state) === sFilter.slice(5);
+          }
+          if (sFilter.startsWith('claim:')) {
+            return kind !== 'shift' && d.claimStatus === sFilter.slice(6);
+          }
+          return true;
+        })
         .filter(d => !q || ((d.unit || '') + ' ' + (d.type || '') + ' ' + tMap('types', d.type || '') + ' ' + (d.note || '')).toLowerCase().includes(q))
         .sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
     }
@@ -2665,6 +2687,7 @@
       }
 
       const isClaimable = isEntryClaimable(d);
+      const workStatus = normalizeWorkStatus(d.state);
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-2">
@@ -2672,7 +2695,6 @@
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span class="text-xs font-extrabold">${escapeHTML(formatDateDisplay(d.date))} (${escapeHTML(getDayName(d.date))})</span>
                 ${d.isPH ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">${escapeHTML(t('badgePH'))}</span>` : ''}
-                ${d.state === 'Scheduled' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">${escapeHTML(t('badgeScheduled'))}</span>` : ''}
                 ${!isClaimable ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
@@ -2687,8 +2709,8 @@
           </div>
           ${d.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.note)}</p>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <select onchange="quickUpdateStatus('${escapeHTML(d.id)}', this.value)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border-0 cursor-pointer focus:ring-2 focus:ring-teal-500 ${getStatusClasses(d.claimStatus)}">
-              ${CLAIM_STATUSES.map(st => `<option value="${escapeHTML(st)}" ${d.claimStatus === st ? 'selected' : ''}>${escapeHTML(tMap('statuses', st))}</option>`).join('')}
+            <select onchange="quickUpdateWorkStatus('${escapeHTML(d.id)}', this.value)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border-0 cursor-pointer focus:ring-2 focus:ring-teal-500 ${getStatusClasses(workStatus)}">
+              ${WORK_STATUSES.map(st => `<option value="${escapeHTML(st)}" ${workStatus === st ? 'selected' : ''}>${escapeHTML(tMap('states', st))}</option>`).join('')}
             </select>
             <div class="flex items-center gap-1">
               <button type="button" onclick="openDutyModal('${escapeHTML(d.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">${escapeHTML(t('btnEdit'))}</button>
@@ -2709,6 +2731,7 @@
           color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li>Tekan <strong>+ Rekod Syif</strong> untuk mencatat syif baharu. Guna butang <strong>PF1–PF6</strong> untuk isi automatik unit <strong>ED</strong> dan masa syif (boleh disunting di <em>Tetapan</em>).</li>
+            <li>Syif tugas menjejak <strong>Status</strong> kerja (<strong>Dirancang</strong> atau <strong>Telah Bekerja</strong>).</li>
             <li>Hari bekerja (Isnin–Jumaat) <strong>Senario 1 (13:00–22:00)</strong>, <strong>Senario 2 (08:00–13:00 / 22:00–08:00)</strong>, dan <strong>syif malam Ahad di ED (22:00–08:00)</strong> dikesan automatik sebagai <strong>0.0 jam (Rekod sahaja)</strong>.</li>
           </ul>`
         },
@@ -2718,6 +2741,7 @@
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li><strong>Cuti Gantian (TOIL):</strong> Menolak dari bank jam rentas bulan. Lalai: <strong>9.0 jam = 1 hari</strong> (Separuh hari = <strong>maksimum 4.0 jam</strong>). Nilai dipaparkan secara mesra pengguna (cth. <em>13.5 jam (1 hari 4.5 jam)</em>).</li>
             <li><strong>Tuntutan Wang (RM):</strong> Khas untuk syif di unit <strong>ED sahaja</strong>, dihadkan kepada <strong>maksimum 8.0 jam/syif</strong>, dan mesti dituntut dalam <strong>bulan YYYY-MM yang sama</strong>.</li>
+            <li><strong>Status Tuntutan:</strong> Permohonan Cuti/Wang menjejak <strong>Draf</strong>, <strong>Dihantar</strong>, <strong>Diluluskan</strong>, atau <strong>Dikreditkan</strong>.</li>
             <li><strong>Jam Bawaan (B/H):</strong> Tambah jam sedia ada sebelum guna aplikasi ini melalui <em>Tetap B/H</em> atau <em>Tetapan</em>.</li>
           </ul>`
         },
@@ -2737,6 +2761,7 @@
           color: 'brand-text-color',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li>Tap <strong>+ Log Shift</strong> to record duties. Use <strong>PF1–PF6</strong> quick-select buttons to auto-populate <strong>ED</strong> and shift times (customizable in <em>Settings</em>).</li>
+            <li>Duty shifts track Work <strong>Status</strong> (<strong>Planned</strong> or <strong>Worked</strong>).</li>
             <li>Weekday (Mon–Fri) <strong>Scenario 1 (13:00–22:00)</strong>, <strong>Scenario 2 (08:00–13:00 / 22:00–08:00)</strong>, and <strong>Sunday ED night shift (22:00–08:00)</strong> auto-detect as <strong>0.0 hrs (Log Only)</strong>, with a manual override toggle inside the modal.</li>
           </ul>`
         },
@@ -2746,6 +2771,7 @@
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
             <li><strong>Leave (TOIL):</strong> Draws from your cross-month Available Hours Bank. Default: <strong>9.0 hrs = 1 Full Day</strong> (Half Day = <strong>4.0 hrs max</strong>). Displayed in friendly hours + days (e.g., <em>13.5 hrs (1 day 4.5 hrs)</em>).</li>
             <li><strong>Money (RM) Claims:</strong> Restricted strictly to <strong>ED</strong> shifts, capped at <strong>8.0 hrs max per shift</strong>, and enforced within the exact same <strong>YYYY-MM</strong> month.</li>
+            <li><strong>Claim Status:</strong> Leave/Money requests track <strong>Draft</strong>, <strong>Submitted</strong>, <strong>Approved</strong>, or <strong>Credited</strong>.</li>
             <li><strong>Brought-Forward (B/F):</strong> Insert pre-existing hours via <em>Set B/F</em> or <em>Settings</em>.</li>
           </ul>`
         },
@@ -2822,8 +2848,7 @@
         document.getElementById('dutyEnd').value = d.end || '22:00';
         document.getElementById('dutySchedEnd').value = d.schedEnd || '';
         document.getElementById('dutyBreak').value = String(d.breakMins || 0);
-        document.getElementById('dutyState').value = d.state || 'Completed';
-        document.getElementById('dutyClaimStatus').value = d.claimStatus || 'Draft';
+        document.getElementById('dutyState').value = normalizeWorkStatus(d.state);
         document.getElementById('dutyNote').value = d.note || '';
         document.getElementById('dutyClaimable').checked = isEntryClaimable(d);
         document.getElementById('modalDeleteBtn').classList.remove('hidden');
@@ -2835,8 +2860,7 @@
         document.getElementById('dutyStart').value = '13:00';
         document.getElementById('dutyEnd').value = '22:00';
         document.getElementById('dutyBreak').value = '0';
-        document.getElementById('dutyState').value = defaultScheduled ? 'Scheduled' : 'Completed';
-        document.getElementById('dutyClaimStatus').value = 'Draft';
+        document.getElementById('dutyState').value = defaultScheduled ? 'planned' : 'worked';
         syncScenarioClaimableDefault();
       }
 
@@ -2891,8 +2915,7 @@
     function openConfirmActualModal(id) {
       openDutyModal(id);
       document.getElementById('modalTitle').textContent = t('modalConfirmActual');
-      document.getElementById('dutyState').value = 'Completed';
-      document.getElementById('dutyClaimStatus').value = 'Submitted';
+      document.getElementById('dutyState').value = 'worked';
     }
 
     function closeDutyModal() {
@@ -2942,8 +2965,7 @@
         schedEnd: document.getElementById('dutySchedEnd').value || '',
         breakMins: Number(document.getElementById('dutyBreak').value) || 0,
         claimable: document.getElementById('dutyClaimable').checked,
-        state: document.getElementById('dutyState').value,
-        claimStatus: document.getElementById('dutyClaimStatus').value,
+        state: normalizeWorkStatus(document.getElementById('dutyState').value),
         note: document.getElementById('dutyNote').value.trim()
       };
 
@@ -3223,6 +3245,15 @@
       confirmDeleteDuty(id);
     }
 
+    function quickUpdateWorkStatus(id, newStatus) {
+      const d = state.duties.find(x => x.id === id);
+      if (!d) return;
+      d.state = normalizeWorkStatus(newStatus);
+      saveData();
+      renderAll();
+      showToast(t('toastStatus'));
+    }
+
     function quickUpdateStatus(id, newStatus) {
       const d = state.duties.find(x => x.id === id);
       if (!d) return;
@@ -3310,7 +3341,7 @@
     }
 
     function exportCSV() {
-      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'Friendly Leave Equivalent', 'ED Money Eligible (Max 8h)', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
+      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'Friendly Leave Equivalent', 'ED Money Eligible (Max 8h)', 'Amount RM', 'Work Status', 'Claim Status', 'Public Holiday', 'Notes/Ref'];
       const ob = state.openingBalance || {};
       const obHrs = getOpeningHours();
       const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
@@ -3329,7 +3360,7 @@
         formatFriendlyLeave(obHrs, ratio),
         ob.moneyEligible ? obHrs.toFixed(2) : '0.00',
         '',
-        'Completed',
+        'Worked',
         ob.moneyEligible ? 'RM Pool Eligible' : 'Leave Bank Only',
         'No',
         ob.note || ''
@@ -3359,8 +3390,8 @@
           kind === 'leave_claim' ? formatFriendlyLeave(-rawHrs, ratio) : (kind === 'shift' && claimHrs > 0 ? formatFriendlyLeave(claimHrs, ratio) : ''),
           kind === 'shift' ? edEligibleHrs.toFixed(2) : '',
           kind === 'money_claim' ? (Number(d.amountRM) || 0).toFixed(2) : '',
-          d.state || 'Completed',
-          d.claimStatus || 'Draft',
+          kind === 'shift' ? (isEntryWorked(d) ? 'Worked' : 'Planned') : '',
+          kind === 'shift' ? '' : (d.claimStatus || 'Draft'),
           d.isPH ? 'Yes' : 'No',
           d.note || ''
         ].map(csvCell).join(',');
