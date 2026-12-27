@@ -391,6 +391,23 @@
         <div id="customUnitsList" class="flex flex-wrap gap-1.5"></div>
       </div>
 
+      <!-- Manage PF Presets (Editable PF1–PF6) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="managePfTitle">Manage PF Presets</h3>
+          <button type="button" onclick="resetPfPresetsToDefault()" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline" data-i18n="btnResetPf">Reset PF Defaults</button>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="managePfDesc">Customize quick-select PF buttons (label, unit, start and end time) shown in the Log Shift modal.</p>
+        <div id="pfPresetsList" class="space-y-2"></div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+          <input id="newPfLabel" type="text" placeholder="PF7" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <select id="newPfUnit" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+          <input id="newPfStart" type="time" value="07:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="newPfEnd" type="time" value="15:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="button" onclick="addPfPreset()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnAddPf">+ Add PF</button>
+        </div>
+      </div>
+
       <!-- Optional Firebase + Google Sign-In -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -556,6 +573,12 @@
           <button type="button" onclick="applyShiftPreset('split_overnight')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] font-bold" data-i18n="presetSplitOvernight">Overnight 22:00–08:00 (10h)</button>
         </div>
 
+        <!-- Dynamic PF Quick-Select Buttons -->
+        <div class="space-y-1">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="lblPfQuickSelect">PF Quick-Select</p>
+          <div id="modalPfButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
         <!-- Date & PH -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
@@ -624,6 +647,18 @@
             <select id="dutyClaimStatus" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
           </div>
         </div>
+
+        <!-- Scenario 1/2 0-Hour Claimable Validation & Manual Override -->
+        <div id="scenarioNoticeBox" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs font-medium text-amber-800 dark:text-amber-200" data-i18n="scenarioNotice">
+          Scenario 1/2 weekday shift — 0.0 hrs added to claimable bank (Log only).
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
+          <input id="dutyClaimable" type="checkbox" checked onchange="updateModalPreview()" class="mt-0.5 w-4 h-4 accent-teal-600 rounded" />
+          <div class="text-xs">
+            <p class="font-semibold text-slate-800 dark:text-slate-100" data-i18n="lblCountTowardBank">Count toward Available Hours Bank</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="countTowardBankHint">Auto-unchecked for weekday Scenario 1 (13:00–22:00) and Scenario 2 (08:00–13:00 / 22:00–08:00).</p>
+          </div>
+        </label>
 
         <!-- PDPA-safe Notes -->
         <div>
@@ -762,23 +797,23 @@
       'Emergency & Trauma (ED)',
       'Medical Ward 4B',
       'Surgical Ward',
-      'Paediatric Ward',
-      'ICU / CCU',
-      'Maternity / Labour Room',
-      'Sterile / CDR / TPN',
-      'TDM / Clinical Pharmacy',
-      'Logistics / Store',
-      'Radiology / Imaging',
-      'Pathology / Lab'
+    const DEFAULT_PF_PRESETS = [
+      { id: 'pf1', label: 'PF1', unit: 'ED', start: '07:00', end: '15:00' },
+      { id: 'pf2', label: 'PF2', unit: 'ED', start: '07:00', end: '15:00' },
+      { id: 'pf3', label: 'PF3', unit: 'ED', start: '07:00', end: '15:00' },
+      { id: 'pf4', label: 'PF4', unit: 'ED', start: '08:00', end: '16:00' },
+      { id: 'pf5', label: 'PF5', unit: 'ED', start: '08:00', end: '16:00' },
+      { id: 'pf6', label: 'PF6', unit: 'ED', start: '08:00', end: '16:00' }
     ];
 
-    const SHIFT_TYPES = ['Weekday PM Shift', 'Weekday Split Day', 'Overnight Call', 'Weekend / PH Duty', 'Extra Shift'];
-    const CLAIM_STATUSES = ['Draft', 'Submitted', 'Approved', 'Credited'];
-    const RECORD_STATES = ['Completed', 'Scheduled'];
+    function cloneDefaultPfPresets() {
+      return DEFAULT_PF_PRESETS.map(p => ({ ...p }));
+    }
 
     let state = {
       duties: [],
       customUnits: [],
+      pfPresets: cloneDefaultPfPresets(),
       openingBalance: {
         hours: 0,
         asOfDate: '',
@@ -786,7 +821,7 @@
         moneyEligible: false
       },
       settings: {
-        toilRatio: 8,
+        toilRatio: 9,
         hourlyRate: 0,
         darkMode: false
       }
@@ -876,6 +911,19 @@
         btnSavePrefs: 'Save Preferences',
         manageUnitsTitle: 'Manage Units / Wards / Counters',
         manageUnitsDesc: 'Predefined Malaysian hospital units are built in. Add or remove custom units below.',
+        managePfTitle: 'Manage PF Presets',
+        managePfDesc: 'Customize quick-select PF buttons (label, unit, start and end time) shown in the Log Shift modal.',
+        btnAddPf: '+ Add PF',
+        btnResetPf: 'Reset PF Defaults',
+        lblPfQuickSelect: 'PF Quick-Select',
+        pfLabelPlaceholder: 'Label (e.g. PF7)',
+        noPfPresets: 'No PF presets configured.',
+        toastPfUpdated: 'PF preset updated',
+        toastPfAdded: 'PF preset added',
+        toastPfDeleted: 'PF preset deleted',
+        toastPfReset: 'PF presets reset to defaults',
+        toastPfInvalid: 'Please enter a PF label, start and end time',
+        toastPfApplied: 'Applied {label}: {unit} ({start}–{end})',
         newUnitSettingPlaceholder: 'e.g., Ward 4B, MOPD Counter 2',
         btnAddUnit: '+ Add',
         noCustomUnits: 'No custom units added yet.',
@@ -913,6 +961,10 @@
         lblSchedEnd: 'Sched. End',
         lblBreak: 'Break:',
         lblBankedHours: 'Banked Hours:',
+        scenarioNotice: 'Scenario 1/2 weekday shift — 0.0 hrs added to claimable bank (Log only).',
+        lblCountTowardBank: 'Count toward Available Hours Bank',
+        countTowardBankHint: 'Auto-unchecked for weekday Scenario 1 (13:00–22:00) and Scenario 2 (08:00–13:00 / 22:00–08:00).',
+        badgeLogOnly: '0.0 hrs Claimable (Log Only)',
         lblState: 'Record State',
         lblStatus: 'Status',
         lblNote: 'Notes / Ref (PDPA-safe)',
@@ -1084,6 +1136,19 @@
         btnSavePrefs: 'Simpan Tetapan',
         manageUnitsTitle: 'Urus Unit / Wad / Kaunter',
         manageUnitsDesc: 'Unit hospital Malaysia sedia terbina. Tambah atau padam unit tersuai di bawah.',
+        managePfTitle: 'Urus Pratetap PF',
+        managePfDesc: 'Sesuaikan butang pilih pantas PF (label, unit, masa mula & tamat) dalam borang Rekod Syif.',
+        btnAddPf: '+ Tambah PF',
+        btnResetPf: 'Set Semula PF',
+        lblPfQuickSelect: 'Pilih Pantas PF',
+        pfLabelPlaceholder: 'Label (cth. PF7)',
+        noPfPresets: 'Tiada pratetap PF ditetapkan.',
+        toastPfUpdated: 'Pratetap PF dikemas kini',
+        toastPfAdded: 'Pratetap PF ditambah',
+        toastPfDeleted: 'Pratetap PF dipadam',
+        toastPfReset: 'Pratetap PF ditetapkan semula',
+        toastPfInvalid: 'Sila masukkan label PF, masa mula dan masa tamat',
+        toastPfApplied: '{label} digunakan: {unit} ({start}–{end})',
         newUnitSettingPlaceholder: 'cth: Wad 4B, Kaunter MOPD 2',
         btnAddUnit: '+ Tambah',
         noCustomUnits: 'Tiada unit tersuai ditambah lagi.',
@@ -1121,6 +1186,10 @@
         lblSchedEnd: 'Tamat Jadual',
         lblBreak: 'Rehat:',
         lblBankedHours: 'Jam Masuk Bank:',
+        scenarioNotice: 'Syif hari bekerja Senario 1/2 — 0.0 jam ditambah ke bank tuntutan (Rekod sahaja).',
+        lblCountTowardBank: 'Kira ke dalam Bank Jam Tersedia',
+        countTowardBankHint: 'Dinyahpilih secara automatik untuk hari bekerja Senario 1 (13:00–22:00) dan Senario 2 (08:00–13:00 / 22:00–08:00).',
+        badgeLogOnly: '0.0 jam Boleh Tuntut (Rekod Sahaja)',
         lblState: 'Keadaan Rekod',
         lblStatus: 'Status',
         lblNote: 'Nota / Rujukan (Selamat PDPA)',
@@ -1287,6 +1356,36 @@
       return Math.max(0, Number(d.hours) || 0);
     }
 
+    function isWeekdayISO(iso) {
+      if (!iso) return false;
+      const d = new Date(iso + 'T00:00:00');
+      const day = d.getDay();
+      return day >= 1 && day <= 5;
+    }
+
+    /**
+     * Auto-detects Scenario 1 (weekday 13:00–22:00) and
+     * Scenario 2 (weekday 08:00–13:00 split morning OR 22:00–08:00 overnight continuation).
+     */
+    function isNonClaimableScenario(entry) {
+      if (!entry || getEntryKind(entry) !== 'shift') return false;
+      if (!isWeekdayISO(entry.date)) return false;
+      const s = entry.start || '';
+      const e = entry.end || '';
+      return (s === '13:00' && e === '22:00') || (s === '08:00' && e === '13:00') || (s === '22:00' && e === '08:00');
+    }
+
+    function isEntryClaimable(d) {
+      if (getEntryKind(d) !== 'shift') return true;
+      if (typeof d.claimable === 'boolean') return d.claimable;
+      return !isNonClaimableScenario(d);
+    }
+
+    function getClaimableHours(d) {
+      if (getEntryKind(d) === 'shift' && !isEntryClaimable(d)) return 0;
+      return getEntryHours(d);
+    }
+
     function getOpeningHours() {
       return Math.max(0, Number(state.openingBalance?.hours) || 0);
     }
@@ -1301,7 +1400,7 @@
       state.duties.forEach(d => {
         if (d.state !== 'Completed') return;
         const kind = getEntryKind(d);
-        const hrs = getEntryHours(d);
+        const hrs = getClaimableHours(d);
         if (kind === 'shift') {
           recorded += hrs;
         } else if (kind === 'leave_claim') {
@@ -1343,7 +1442,7 @@
         if (d.state !== 'Completed') return;
         if (!String(d.date || '').startsWith(ym)) return;
         const kind = getEntryKind(d);
-        const hrs = getEntryHours(d);
+        const hrs = getClaimableHours(d);
         if (kind === 'shift') earned += hrs;
         else if (kind === 'money_claim') claimedMoney += hrs;
       });
@@ -1364,6 +1463,9 @@
           if (parsed && Array.isArray(parsed.duties)) {
             state.duties = parsed.duties;
             state.customUnits = Array.isArray(parsed.customUnits) ? parsed.customUnits : [];
+            state.pfPresets = Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0
+              ? parsed.pfPresets.filter(isValidPfPreset)
+              : cloneDefaultPfPresets();
             state.openingBalance = { ...state.openingBalance, ...(parsed.openingBalance || {}) };
             state.settings = { ...state.settings, ...(parsed.settings || {}) };
             return;
@@ -1402,9 +1504,42 @@
           start: '13:00',
           end: '22:00',
           breakMins: 0,
+          claimable: !isNonClaimableScenario({ kind: 'shift', date: TODAY_STR, start: '13:00', end: '22:00' }),
           state: 'Completed',
           claimStatus: 'Approved',
-          note: 'Weekday evening counter shift'
+          note: 'Scenario 1 — Weekday evening counter shift'
+        },
+        {
+          id: 'sample-split-1',
+          kind: 'shift',
+          date: addDaysISO(TODAY_STR, -2),
+          isPH: false,
+          type: 'Weekday Split Day',
+          unit: 'Medical Ward 4B',
+          schedEnd: '13:00',
+          start: '08:00',
+          end: '13:00',
+          breakMins: 0,
+          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '08:00', end: '13:00' }),
+          state: 'Completed',
+          claimStatus: 'Approved',
+          note: 'Scenario 2a — Split duty leg 1'
+        },
+        {
+          id: 'sample-split-2',
+          kind: 'shift',
+          date: addDaysISO(TODAY_STR, -2),
+          isPH: false,
+          type: 'Overnight Call',
+          unit: 'Emergency & Trauma (ED)',
+          schedEnd: '08:00',
+          start: '22:00',
+          end: '08:00',
+          breakMins: 0,
+          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '22:00', end: '08:00' }),
+          state: 'Completed',
+          claimStatus: 'Submitted',
+          note: 'Scenario 2b — Split duty leg 2 (overnight)'
         },
         {
           id: 'sample-split-1',
@@ -1585,6 +1720,7 @@
         await fsMod.setDoc(ref, {
           duties: state.duties,
           customUnits: state.customUnits,
+          pfPresets: state.pfPresets,
           openingBalance: state.openingBalance,
           settings: state.settings,
           updatedAt: new Date().toISOString()
@@ -1604,6 +1740,9 @@
           if (Array.isArray(data.duties)) {
             state.duties = data.duties;
             state.customUnits = Array.isArray(data.customUnits) ? data.customUnits : state.customUnits;
+            if (Array.isArray(data.pfPresets)) {
+              state.pfPresets = data.pfPresets.filter(isValidPfPreset);
+            }
             state.openingBalance = { ...state.openingBalance, ...(data.openingBalance || {}) };
             state.settings = { ...state.settings, ...(data.settings || {}) };
             saveLocalOnly();
@@ -1675,6 +1814,8 @@
       document.getElementById('themeToggle').title = t('themeTooltip');
       document.getElementById('filterSearch').placeholder = t('searchPlaceholder');
       document.getElementById('newUnitSettingInput').placeholder = t('newUnitSettingPlaceholder');
+      const newPfLabel = document.getElementById('newPfLabel');
+      if (newPfLabel) newPfLabel.placeholder = t('pfLabelPlaceholder');
       document.getElementById('settingOpeningNote').placeholder = t('openingNotePlaceholder');
       document.getElementById('modalOpeningNote').placeholder = t('openingNotePlaceholder');
       document.getElementById('dutyUnitCustom').placeholder = t('customUnitPlaceholder');
@@ -1713,130 +1854,128 @@
 
       const mType = document.getElementById('dutyType').value;
       const mUnit = document.getElementById('dutyUnitSelect').value;
-      const mState = document.getElementById('dutyState').value;
-      const mStatus = document.getElementById('dutyClaimStatus').value;
-
-      document.getElementById('dutyType').innerHTML = SHIFT_TYPES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('types', v))}</option>`).join('');
-      if (mType) document.getElementById('dutyType').value = mType;
-
-      document.getElementById('dutyUnitSelect').innerHTML =
-        units.map(u => `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join('') +
-        `<option value="${ADD_NEW_UNIT_VAL}">${escapeHTML(t('addNewUnitOpt'))}</option>`;
-      if (mUnit && (units.includes(mUnit) || mUnit === ADD_NEW_UNIT_VAL)) document.getElementById('dutyUnitSelect').value = mUnit;
-
-      document.getElementById('dutyState').innerHTML = RECORD_STATES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('');
-      if (mState) document.getElementById('dutyState').value = mState;
-
-      document.getElementById('dutyClaimStatus').innerHTML = CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
-      if (mStatus) document.getElementById('dutyClaimStatus').value = mStatus;
-
-      const rStatus = document.getElementById('redeemStatus');
-      const curRS = rStatus.value;
-      rStatus.innerHTML = CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
-      if (curRS) rStatus.value = curRS;
+    // ==================== PF PRESETS (EDITABLE IN SETTINGS) ====================
+    function isValidPfPreset(p) {
+      return p && typeof p.id === 'string' && typeof p.label === 'string' && p.label.trim() !== ''
+        && typeof p.unit === 'string' && typeof p.start === 'string' && typeof p.end === 'string';
     }
 
-    function onUnitSelectChange() {
-      const sel = document.getElementById('dutyUnitSelect');
-      const custom = document.getElementById('dutyUnitCustom');
-      if (sel.value === ADD_NEW_UNIT_VAL) {
-        custom.classList.remove('hidden');
-        custom.required = true;
-        custom.focus();
-      } else {
-        custom.classList.add('hidden');
-        custom.required = false;
-        custom.value = '';
+    function renderPfPresetsSettings() {
+      const container = document.getElementById('pfPresetsList');
+      const newUnitSel = document.getElementById('newPfUnit');
+      if (!container) return;
+
+      const units = getAllUnits();
+      if (newUnitSel) {
+        const curNew = newUnitSel.value;
+        newUnitSel.innerHTML = units.map(u => `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join('');
+        if (curNew && units.includes(curNew)) newUnitSel.value = curNew;
+        else if (units.includes('ED')) newUnitSel.value = 'ED';
       }
-    }
 
-    function toggleTheme() {
-      state.settings.darkMode = !state.settings.darkMode;
-      applyTheme(state.settings.darkMode);
-      saveData();
-    }
-
-    function applyTheme(isDark) {
-      document.documentElement.classList.toggle('dark', !!isDark);
-    }
-
-    // ==================== CUSTOM UNITS ====================
-    function addCustomUnitFromSettings() {
-      const input = document.getElementById('newUnitSettingInput');
-      const val = input.value.trim();
-      if (!val) { showToast(t('toastUnitEmpty')); return; }
-      if (getAllUnits().some(u => u.toLowerCase() === val.toLowerCase())) {
-        showToast(t('toastUnitExists'));
+      if (!Array.isArray(state.pfPresets) || state.pfPresets.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">${escapeHTML(t('noPfPresets'))}</p>`;
         return;
       }
-      state.customUnits.push(val);
-      input.value = '';
-      saveData();
-      populateSelectOptions();
-      renderCustomUnitsList();
-      showToast(t('toastUnitAdded'));
+
+      container.innerHTML = state.pfPresets.map(p => {
+        const unitOpts = units.includes(p.unit) ? units : [p.unit, ...units];
+        return `
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+            <input type="text" id="pf-label-${escapeHTML(p.id)}" value="${escapeHTML(p.label)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <select id="pf-unit-${escapeHTML(p.id)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              ${unitOpts.map(u => `<option value="${escapeHTML(u)}" ${u === p.unit ? 'selected' : ''}>${escapeHTML(u)}</option>`).join('')}
+            </select>
+            <input type="time" id="pf-start-${escapeHTML(p.id)}" value="${escapeHTML(p.start)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input type="time" id="pf-end-${escapeHTML(p.id)}" value="${escapeHTML(p.end)}" onchange="updatePfPreset('${escapeHTML(p.id)}')" class="px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" onclick="updatePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">${escapeHTML(t('btnSave'))}</button>
+            <button type="button" onclick="deletePfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold transition">${escapeHTML(t('btnDelete'))}</button>
+          </div>`;
+      }).join('');
     }
 
-    function removeCustomUnit(unitName) {
-      state.customUnits = state.customUnits.filter(u => u !== unitName);
-      saveData();
-      populateSelectOptions();
-      renderCustomUnitsList();
-      showToast(t('toastUnitRemoved'));
-    }
-
-    function renderCustomUnitsList() {
-      const container = document.getElementById('customUnitsList');
-      if (!state.customUnits || state.customUnits.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic">${escapeHTML(t('noCustomUnits'))}</p>`;
+    function renderModalPfButtons() {
+      const container = document.getElementById('modalPfButtons');
+      if (!container) return;
+      if (!Array.isArray(state.pfPresets) || state.pfPresets.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400 italic">${escapeHTML(t('noPfPresets'))}</span>`;
         return;
       }
-      container.innerHTML = state.customUnits.map(u => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800">
-          ${escapeHTML(u)}
-          <button type="button" onclick="removeCustomUnit('${escapeHTML(u.replace(/'/g, "\\'"))}')" class="text-rose-500 hover:text-rose-700 font-bold">×</button>
-        </span>
+      container.innerHTML = state.pfPresets.map(p => `
+        <button type="button" onclick="applyPfPreset('${escapeHTML(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-bold hover:brightness-95 transition">
+          ${escapeHTML(p.label)} <span class="font-normal opacity-80">(${escapeHTML(p.start)}–${escapeHTML(p.end)})</span>
+        </button>
       `).join('');
     }
 
-    // ==================== OPENING / BROUGHT-FORWARD MODAL & SETTINGS ====================
-    function openOpeningModal() {
-      const ob = state.openingBalance || {};
-      document.getElementById('modalOpeningHours').value = ob.hours ?? 0;
-      document.getElementById('modalOpeningAsOf').value = ob.asOfDate || '';
-      document.getElementById('modalOpeningNote').value = ob.note || '';
-      document.getElementById('modalOpeningMoneyEligible').checked = !!ob.moneyEligible;
-      document.getElementById('openingModal').classList.remove('hidden');
+    function applyPfPreset(id) {
+      const p = (state.pfPresets || []).find(x => x.id === id);
+      if (!p) return;
+      if (!getAllUnits().includes(p.unit) && p.unit) {
+        state.customUnits.push(p.unit);
+        populateSelectOptions();
+      }
+      document.getElementById('dutyUnitSelect').value = p.unit;
+      document.getElementById('dutyUnitCustom').classList.add('hidden');
+      document.getElementById('dutyUnitCustom').required = false;
+      document.getElementById('dutyStart').value = p.start;
+      document.getElementById('dutyEnd').value = p.end;
+      syncScenarioClaimableDefault();
+      updateModalPreview();
+      showToast(t('toastPfApplied', { label: p.label, unit: p.unit, start: p.start, end: p.end }));
     }
 
-    function closeOpeningModal() {
-      document.getElementById('openingModal').classList.add('hidden');
-    }
-
-    function saveOpeningBalanceFromModal(e) {
-      e.preventDefault();
-      state.openingBalance = {
-        hours: Math.max(0, parseFloat(document.getElementById('modalOpeningHours').value) || 0),
-        asOfDate: document.getElementById('modalOpeningAsOf').value || '',
-        note: document.getElementById('modalOpeningNote').value.trim(),
-        moneyEligible: document.getElementById('modalOpeningMoneyEligible').checked
-      };
+    function updatePfPreset(id) {
+      const p = (state.pfPresets || []).find(x => x.id === id);
+      if (!p) return;
+      const label = (document.getElementById(`pf-label-${id}`)?.value || '').trim();
+      const unit = document.getElementById(`pf-unit-${id}`)?.value || 'ED';
+      const start = document.getElementById(`pf-start-${id}`)?.value || '';
+      const end = document.getElementById(`pf-end-${id}`)?.value || '';
+      if (!label || !start || !end) {
+        showToast(t('toastPfInvalid'));
+        return;
+      }
+      p.label = label;
+      p.unit = unit;
+      p.start = start;
+      p.end = end;
       saveData();
-      closeOpeningModal();
-      renderAll();
-      showToast(t('toastOpeningSaved'));
+      renderModalPfButtons();
+      showToast(t('toastPfUpdated'));
     }
 
-    function saveOpeningBalanceFromSettings() {
-      state.openingBalance = {
-        hours: Math.max(0, parseFloat(document.getElementById('settingOpeningHours').value) || 0),
-        asOfDate: document.getElementById('settingOpeningAsOf').value || '',
-        note: document.getElementById('settingOpeningNote').value.trim(),
-        moneyEligible: document.getElementById('settingOpeningMoneyEligible').checked
-      };
+    function addPfPreset() {
+      const label = (document.getElementById('newPfLabel').value || '').trim();
+      const unit = document.getElementById('newPfUnit').value || 'ED';
+      const start = document.getElementById('newPfStart').value || '';
+      const end = document.getElementById('newPfEnd').value || '';
+      if (!label || !start || !end) {
+        showToast(t('toastPfInvalid'));
+        return;
+      }
+      state.pfPresets.push({ id: 'pf-' + Date.now(), label, unit, start, end });
+      document.getElementById('newPfLabel').value = '';
       saveData();
-      renderAll();
-      showToast(t('toastOpeningSaved'));
+      renderPfPresetsSettings();
+      renderModalPfButtons();
+      showToast(t('toastPfAdded'));
+    }
+
+    function deletePfPreset(id) {
+      state.pfPresets = (state.pfPresets || []).filter(p => p.id !== id);
+      saveData();
+      renderPfPresetsSettings();
+      renderModalPfButtons();
+      showToast(t('toastPfDeleted'));
+    }
+
+    function resetPfPresetsToDefault() {
+      state.pfPresets = cloneDefaultPfPresets();
+      saveData();
+      renderPfPresetsSettings();
+      renderModalPfButtons();
+      showToast(t('toastPfReset'));
     }
 
     // ==================== RENDERING ====================
@@ -1845,6 +1984,8 @@
       renderUpcoming();
       renderHistory();
       renderCustomUnitsList();
+      renderPfPresetsSettings();
+      renderModalPfButtons();
       loadSettingsForm();
     }
 
@@ -2004,7 +2145,7 @@
         .sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
 
       const netHrs = filtered.reduce((sum, d) => {
-        const hrs = getEntryHours(d);
+        const hrs = getClaimableHours(d);
         return sum + (getEntryKind(d) === 'shift' ? hrs : -hrs);
       }, 0);
 
@@ -2059,8 +2200,7 @@
               </div>
             </div>
           </div>`;
-      }
-
+      const isClaimable = isEntryClaimable(d);
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-2">
@@ -2069,6 +2209,7 @@
                 <span class="text-xs font-extrabold">${escapeHTML(formatDateDisplay(d.date))} (${escapeHTML(getDayName(d.date))})</span>
                 ${d.isPH ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">${escapeHTML(t('badgePH'))}</span>` : ''}
                 ${d.state === 'Scheduled' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">${escapeHTML(t('badgeScheduled'))}</span>` : ''}
+                ${!isClaimable ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">${escapeHTML(tMap('types', d.type))}</span>
@@ -2076,7 +2217,7 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p class="text-sm font-extrabold text-teal-600 dark:text-teal-400">+${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
+              <p class="text-sm font-extrabold ${isClaimable ? 'text-teal-600 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}">${isClaimable ? '+' + hrs.toFixed(1) : '0.0'} ${escapeHTML(t('hrsUnit'))}</p>
               <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.start)}–${escapeHTML(d.end)}</p>
             </div>
           </div>
@@ -2183,6 +2324,7 @@
         }
       }
       populateSelectOptions();
+      renderModalPfButtons();
       document.getElementById('dutyForm').reset();
       document.getElementById('dutyId').value = '';
       document.getElementById('dutyUnitCustom').classList.add('hidden');
@@ -2209,6 +2351,7 @@
         document.getElementById('dutyState').value = d.state || 'Completed';
         document.getElementById('dutyClaimStatus').value = d.claimStatus || 'Draft';
         document.getElementById('dutyNote').value = d.note || '';
+        document.getElementById('dutyClaimable').checked = isEntryClaimable(d);
         document.getElementById('modalDeleteBtn').classList.remove('hidden');
       } else {
         document.getElementById('modalTitle').textContent = defaultScheduled ? t('modalScheduleShift') : t('modalLogShift');
@@ -2220,10 +2363,23 @@
         document.getElementById('dutyBreak').value = '0';
         document.getElementById('dutyState').value = defaultScheduled ? 'Scheduled' : 'Completed';
         document.getElementById('dutyClaimStatus').value = 'Draft';
+        syncScenarioClaimableDefault();
       }
 
       updateModalPreview();
       document.getElementById('dutyModal').classList.remove('hidden');
+    }
+
+    function syncScenarioClaimableDefault() {
+      const candidate = {
+        kind: 'shift',
+        date: document.getElementById('dutyDate').value,
+        start: document.getElementById('dutyStart').value,
+        end: document.getElementById('dutyEnd').value
+      };
+      const isScenario = isNonClaimableScenario(candidate);
+      document.getElementById('dutyClaimable').checked = !isScenario;
+      document.getElementById('scenarioNoticeBox').classList.toggle('hidden', !isScenario);
     }
 
     function openPresetModal(preset) {
@@ -2248,6 +2404,7 @@
         document.getElementById('dutyEnd').value = '08:00';
         document.getElementById('dutyBreak').value = '0';
       }
+      syncScenarioClaimableDefault();
       updateModalPreview();
     }
 
@@ -2263,12 +2420,24 @@
     }
 
     function updateModalPreview() {
+      const candidate = {
+        kind: 'shift',
+        date: document.getElementById('dutyDate').value,
+        start: document.getElementById('dutyStart').value,
+        end: document.getElementById('dutyEnd').value
+      };
+      const isScenario = isNonClaimableScenario(candidate);
+      const claimable = document.getElementById('dutyClaimable').checked;
+      document.getElementById('scenarioNoticeBox').classList.toggle('hidden', !isScenario);
+
       const hrs = calcHours(
-        document.getElementById('dutyStart').value,
-        document.getElementById('dutyEnd').value,
+        candidate.start,
+        candidate.end,
         Number(document.getElementById('dutyBreak').value) || 0
       );
-      document.getElementById('modalNetHours').textContent = `${hrs.toFixed(1)} ${t('hrsUnit')}`;
+      document.getElementById('modalNetHours').textContent = claimable
+        ? `${hrs.toFixed(1)} ${t('hrsUnit')}`
+        : `0.0 ${t('hrsUnit')} (${t('badgeLogOnly')})`;
     }
 
     function saveDuty(e) {
@@ -2295,6 +2464,7 @@
         end: document.getElementById('dutyEnd').value,
         schedEnd: document.getElementById('dutySchedEnd').value || '',
         breakMins: Number(document.getElementById('dutyBreak').value) || 0,
+        claimable: document.getElementById('dutyClaimable').checked,
         state: document.getElementById('dutyState').value,
         claimStatus: document.getElementById('dutyClaimStatus').value,
         note: document.getElementById('dutyNote').value.trim()
@@ -2604,7 +2774,7 @@
     }
 
     function exportCSV() {
-      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit/Ward', 'Check-In', 'Check-Out', 'Break Mins', 'Net Hours', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
+      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit/Ward', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
       const ob = state.openingBalance || {};
       const obHrs = getOpeningHours();
       const obRow = obHrs > 0 ? [
@@ -2617,6 +2787,7 @@
         '',
         0,
         obHrs.toFixed(2),
+        obHrs.toFixed(2),
         '',
         'Completed',
         ob.moneyEligible ? 'RM Pool Eligible' : 'Leave Bank Only',
@@ -2628,18 +2799,21 @@
         .sort((a, b) => a.date.localeCompare(b.date))
         .map(d => {
           const kind = getEntryKind(d);
-          const hrs = getEntryHours(d);
-          const signedHrs = kind === 'shift' ? hrs : -hrs;
+          const rawHrs = getEntryHours(d);
+          const claimHrs = getClaimableHours(d);
+          const signedClaimHrs = kind === 'shift' ? claimHrs : -claimHrs;
+          const isLogOnly = kind === 'shift' && !isEntryClaimable(d);
           return [
             d.date,
             (d.date || '').slice(0, 7),
             getDayName(d.date),
-            kind === 'shift' ? d.type : (kind === 'money_claim' ? 'Money Claim (Same-Month)' : 'Leave (TOIL)'),
+            kind === 'shift' ? (isLogOnly ? `${d.type} (Log Only)` : d.type) : (kind === 'money_claim' ? 'Money Claim (Same-Month)' : 'Leave (TOIL)'),
             kind === 'shift' ? (d.unit || '') : '',
             kind === 'shift' ? (d.start || '') : '',
             kind === 'shift' ? (d.end || '') : '',
             kind === 'shift' ? (d.breakMins || 0) : 0,
-            signedHrs.toFixed(2),
+            (kind === 'shift' ? rawHrs : -rawHrs).toFixed(2),
+            signedClaimHrs.toFixed(2),
             kind === 'money_claim' ? (Number(d.amountRM) || 0).toFixed(2) : '',
             d.state || 'Completed',
             d.claimStatus || 'Draft',
@@ -2696,6 +2870,9 @@
           if (!valid) throw new Error('Schema');
           state.duties = parsed.duties;
           state.customUnits = Array.isArray(parsed.customUnits) ? parsed.customUnits : [];
+          if (Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0) {
+            state.pfPresets = parsed.pfPresets.filter(isValidPfPreset);
+          }
           state.openingBalance = { hours: 0, asOfDate: '', note: '', moneyEligible: false, ...(parsed.openingBalance || {}) };
           state.settings = { ...state.settings, ...(parsed.settings || {}) };
           applyTheme(state.settings.darkMode);
