@@ -58,7 +58,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; }
-      header, nav, #demoBanner, #fabLogBtn, .no-print, #dutyModal, #redeemModal, #openingModal, #confirmModal, #toast { display: none !important; }
+      header, nav, #demoBanner, #fabLogBtn, .no-print, #dutyModal, #redeemModal, #openingModal, #confirmModal, #helpModal, #toast { display: none !important; }
       main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #view-dashboard, #view-upcoming, #view-history, #view-settings { display: none !important; }
       #view-statement { display: block !important; }
@@ -85,7 +85,7 @@
             <h1 class="text-base font-extrabold leading-tight tracking-tight">DutyBank</h1>
             <button type="button" onclick="switchTab('settings')" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span data-i18n="badgeLocal">Local Mode</span>
+              <span id="cloudStatusLabel" data-i18n="badgeLocal">Local Mode</span>
             </button>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate" data-i18n="appSubtitle">Pharmacist Duty &amp; Claims Bank</p>
@@ -111,7 +111,7 @@
       <p class="font-medium text-amber-900 dark:text-amber-200" data-i18n="demoBannerText">Demo data loaded so you can preview pharmacy duties, TOIL &amp; ED claims right away.</p>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openClearConfirm()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition" data-i18n="btnStartClean">Clear &amp; Start Fresh</button>
-        <button type="button" onclick="dismissDemoBanner()" class="px-2 py-1 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-200/50 font-bold text-[11px]">&times;</button>
+        <button type="button" onclick="dismissDemoBanner()" class="px-2.5 py-1 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-200/50 font-bold text-[11px]">&times;</button>
       </div>
     </div>
   </div>
@@ -122,9 +122,12 @@
     <!-- VIEW 1: TODAY -->
     <section id="view-dashboard" class="space-y-5 fade-in">
       <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p id="todayWeekday" class="text-xs font-semibold uppercase tracking-wider brand-text-color">Sunday</p>
-          <h2 id="todayDateDisplay" class="text-2xl font-extrabold tracking-tight">27 Dec 2026</h2>
+        <div class="flex items-end gap-2">
+          <div>
+            <p id="todayWeekday" class="text-xs font-semibold uppercase tracking-wider brand-text-color">Sunday</p>
+            <h2 id="todayDateDisplay" class="text-2xl font-extrabold tracking-tight">27 Dec 2026</h2>
+          </div>
+          <button type="button" onclick="openHelpModal('dashboard')" aria-label="Today Help" class="mb-1 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openRedeemModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
@@ -211,9 +214,12 @@
     <!-- VIEW 2: UPCOMING -->
     <section id="view-upcoming" class="hidden space-y-4 fade-in">
       <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-extrabold tracking-tight" data-i18n="upcomingTitle">Upcoming Duty List</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="upcomingSubtitle">Future planned pharmacy shifts &amp; on-call coverage</p>
+        <div class="flex items-start gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight" data-i18n="upcomingTitle">Upcoming Duty List</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="upcomingSubtitle">Future planned pharmacy shifts &amp; on-call coverage</p>
+          </div>
+          <button type="button" onclick="openHelpModal('upcoming')" aria-label="Upcoming Help" class="mt-0.5 w-7 h-7 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
         </div>
         <button type="button" onclick="openDutyModal(null, true)" class="text-xs font-semibold px-3.5 py-2 rounded-xl brand-bg shadow-sm transition" data-i18n="btnAddUpcoming">+ Add Upcoming Duty</button>
       </div>
@@ -223,9 +229,12 @@
     <!-- VIEW 3: LOGS & CLAIMS -->
     <section id="view-history" class="hidden space-y-4 fade-in">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-extrabold tracking-tight" data-i18n="logsTitle">Logs &amp; Claims Ledger</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Yearly/monthly duty bank, TOIL redemptions &amp; ED same-month claims</p>
+        <div class="flex items-start gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight" data-i18n="logsTitle">Logs &amp; Claims Ledger</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Yearly/monthly duty bank, TOIL redemptions &amp; ED same-month claims</p>
+          </div>
+          <button type="button" onclick="openHelpModal('history')" aria-label="Logs Help" class="mt-0.5 w-7 h-7 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="switchTab('statement')" class="text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition" data-i18n="btnStatement">Statement (PDF)</button>
@@ -298,9 +307,12 @@
     <!-- VIEW 4: PDF STATEMENT -->
     <section id="view-statement" class="hidden space-y-4 fade-in">
       <div class="flex flex-wrap items-center justify-between gap-2 no-print">
-        <div>
-          <h2 class="text-xl font-extrabold tracking-tight" data-i18n="statementTitle">Monthly Duty Statement</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statementSubtitle">Print or save as PDF for department submission</p>
+        <div class="flex items-start gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight" data-i18n="statementTitle">Monthly Duty Statement</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statementSubtitle">Print or save as PDF for department submission</p>
+          </div>
+          <button type="button" onclick="openHelpModal('statement')" aria-label="Statement Help" class="mt-0.5 w-7 h-7 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
         </div>
         <div class="flex items-center gap-2">
           <input id="statementMonth" type="month" onchange="renderStatement()" class="px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -314,9 +326,12 @@
 
     <!-- VIEW 5: SETTINGS -->
     <section id="view-settings" class="hidden space-y-4 fade-in">
-      <div>
-        <h2 class="text-xl font-extrabold tracking-tight" data-i18n="settingsTitle">Settings</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Profile &amp; IC block, B/F balance, Units, PF Presets, Theme, Demo &amp; backup</p>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight" data-i18n="settingsTitle">Settings</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Profile &amp; IC block, B/F balance, Units, PF Presets, Theme, Demo &amp; backup</p>
+        </div>
+        <button type="button" onclick="openHelpModal('settings')" aria-label="Settings Help" class="mt-0.5 w-7 h-7 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
       </div>
 
       <!-- Profile -->
@@ -437,14 +452,26 @@
         </div>
       </div>
 
-      <!-- Optional Firebase Config -->
+      <!-- Optional Firebase v10+ Google Sign-In & Firestore Sync -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="cloudSyncTitle">Cloud Sync (Firebase + Google)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="cloudSyncTitle">Cloud Sync (Firebase + Google)</h3>
+          <span id="cloudUserBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="cloudSignedOut">Not signed in</span>
+        </div>
         <textarea id="firebaseConfigInput" rows="3" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }' class="w-full px-3 py-2 text-[11px] font-mono rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="saveFirebaseConfig()" class="px-3.5 py-2 rounded-xl brand-bg text-xs font-bold transition" data-i18n="btnSaveConfig">Save Firebase Config</button>
           <button type="button" onclick="clearFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold transition" data-i18n="btnClearConfig">Clear Config</button>
+          <button type="button" id="googleSignInBtn" onclick="signInWithGoogleCloud()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition" data-i18n="btnGoogleSignIn">Google Sign-In</button>
+          <button type="button" id="cloudSyncNowBtn" onclick="syncToCloudNow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" data-i18n="btnSyncNow">Sync Now</button>
+          <button type="button" id="googleSignOutBtn" onclick="signOutCloud()" class="hidden px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-xs font-bold transition" data-i18n="btnSignOut">Sign Out</button>
         </div>
+      </div>
+
+      <!-- Full Rule Reference Guide -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="fullGuideTitle">Rule Reference &amp; Guide</h3>
+        <ul id="settingsGuideList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></ul>
       </div>
 
       <!-- Backup & Demo -->
@@ -537,7 +564,10 @@
   <div id="dutyModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
-        <h3 id="modalTitle" class="text-base font-extrabold">Log Shift</h3>
+        <div class="flex items-center gap-2">
+          <h3 id="modalTitle" class="text-base font-extrabold">Log Shift</h3>
+          <button type="button" onclick="openHelpModal('dutyModal')" aria-label="Log Shift Help" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700 transition">?</button>
+        </div>
         <button type="button" onclick="closeDutyModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">&times;</button>
       </div>
       <form id="dutyForm" onsubmit="saveDuty(event)" class="p-5 space-y-4">
@@ -672,7 +702,10 @@
   <div id="redeemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
-        <h3 id="redeemModalTitle" class="text-base font-extrabold text-purple-700 dark:text-purple-400" data-i18n="redeemModalTitle">Use Bank</h3>
+        <div class="flex items-center gap-2">
+          <h3 id="redeemModalTitle" class="text-base font-extrabold text-purple-700 dark:text-purple-400" data-i18n="redeemModalTitle">Use Bank</h3>
+          <button type="button" onclick="openHelpModal('redeemModal')" aria-label="Use Bank Help" class="w-6 h-6 rounded-full bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 text-xs font-extrabold flex items-center justify-center border border-purple-200 dark:border-purple-800 transition">?</button>
+        </div>
         <button type="button" onclick="closeRedeemModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">&times;</button>
       </div>
       <form id="redeemForm" onsubmit="saveRedeemEntry(event)" class="p-5 space-y-4">
@@ -742,7 +775,8 @@
             <span id="redeemRemainingAfter" class="font-extrabold text-slate-800 dark:text-slate-100">0.0 hrs</span>
           </div>
         </div>
-        <p id="redeemBalanceWarning" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400"></p>
+
+        <div id="redeemBalanceWarning" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>
 
         <div>
           <label class="block text-xs font-semibold mb-1" data-i18n="lblClaimStatus">Claim Status</label>
@@ -760,6 +794,27 @@
           <button type="submit" id="redeemSaveBtn" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition" data-i18n="btnSaveClaim">Save Claim</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL HELP MODAL -->
+  <div id="helpModal" onclick="handleHelpBackdropClick(event)" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full brand-bg text-xs font-extrabold flex items-center justify-center">?</span>
+          <h3 id="helpModalTitle" class="text-base font-extrabold">Help</h3>
+        </div>
+        <button type="button" onclick="closeHelpModal()" aria-label="Close Help" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <ul id="helpModalPoints" class="space-y-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
+        <div class="p-3 rounded-xl brand-soft-bg border border-slate-200/70 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-300" id="helpModalRuleNote"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="jumpToFullGuideFromHelp()" class="text-xs font-bold brand-text-color hover:underline" data-i18n="btnOpenFullGuide">Open Full Guide &amp; Rules →</button>
+          <button type="button" onclick="closeHelpModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold" data-i18n="btnGotIt">Got it</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -831,6 +886,9 @@
     let redeemDurationMode = 'half';
     let moneyChipMode = '8';
 
+    // Optional Firebase v10+ runtime references
+    let cloudApp = null, cloudAuth = null, cloudDb = null, cloudUser = null, cloudUnsub = null;
+
     const I18N = {
       en: {
         appSubtitle: 'Pharmacist Duty & Claims Bank', badgeLocal: 'Local Mode', badgeBfLeaveOnly: 'TOIL Only',
@@ -875,7 +933,9 @@
         noUnitsMsg: 'No units configured.', managePfTitle: 'Manage PF Presets', btnAddPf: '+ Add PF', btnResetPf: 'Reset PF Defaults',
         lblPharmacyAreas: 'One-Tap Pharmacy Areas', lblPfQuickSelect: 'PF Quick-Select', pfLabelPlaceholder: 'Label (e.g. PF7)',
         noPfPresets: 'No PF presets configured.', cloudSyncTitle: 'Cloud Sync (Firebase + Google)',
-        btnSaveConfig: 'Save Firebase Config', btnClearConfig: 'Clear Config', backupTitle: 'Data & Backup',
+        cloudSignedOut: 'Not signed in', btnSaveConfig: 'Save Firebase Config', btnClearConfig: 'Clear Config',
+        btnGoogleSignIn: 'Google Sign-In', btnSyncNow: 'Sync Now', btnSignOut: 'Sign Out',
+        fullGuideTitle: 'Rule Reference & Guide', backupTitle: 'Data & Backup',
         btnDownloadJson: 'Export JSON Backup', btnImportJson: 'Import JSON Restore', dangerZone: 'Demo Data & Reset',
         btnResetSample: 'Load Demo Data', clearAllBtn: 'Clear All Data',
         navToday: 'Today', navUpcoming: 'Upcoming', navLogs: 'Logs', navStatement: 'PDF', navSettings: 'Settings',
@@ -892,6 +952,7 @@
         lblWorkStatus: 'Status', lblClaimStatus: 'Claim Status', lblNote: 'Notes / Ref (PDPA-safe)',
         notePlaceholder: 'e.g., ED pharmacy cover, roster ref #4', pdpaReminder: 'Reminder: Do not enter patient names, IC/NRIC, or MRN numbers.',
         btnCancel: 'Cancel', btnSave: 'Save Record', btnConfirm: 'Confirm', btnEdit: 'Edit', btnDelete: 'Delete', btnExportIcs: 'Add to Calendar (.ics)',
+        btnOpenFullGuide: 'Open Full Guide & Rules →', btnGotIt: 'Got it',
         badgeToday: 'Today', badgeTomorrow: 'Tomorrow', badgeWeekend: 'Weekend', badgePH: 'PH', badgeLogOnly: 'Log Only',
         badgeLeaveUsed: 'Leave (TOIL)', badgeMoneyClaim: 'Money Claim (RM)', hrsUnit: 'hrs', hrUnit: 'hr',
         daysWord: 'days', dayWord: 'day', shiftWord: 'shift', shiftsWord: 'shifts',
@@ -919,10 +980,18 @@
         toastJson: 'JSON backup downloaded', toastRestored: 'Backup restored', toastInvalidJson: 'Invalid JSON backup file',
         toastLang: 'Language set to English', toastFbSaved: 'Firebase config saved locally',
         toastFbCleared: 'Firebase config cleared', toastFbInvalid: 'Invalid firebaseConfig JSON',
-        toastInvalidHours: 'Please enter valid hours greater than 0',
+        toastFbMissing: 'Save a valid Firebase config first', toastCloudSynced: 'Synced with Firestore',
+        toastCloudError: 'Cloud sync failed', toastSignedOut: 'Signed out', toastInvalidHours: 'Please enter valid hours greater than 0',
         types: { 'Weekday PM Shift': 'Weekday PM Shift (13:00–22:00)', 'Weekday Split Day': 'Weekday Split Day (08:00–13:00)', 'Overnight Call': 'Overnight Call (22:00–08:00)', 'Weekend / PH Duty': 'Weekend / PH Duty', 'Extra Shift': 'Extra Shift' },
         statuses: { 'Draft': 'Draft', 'Submitted': 'Submitted', 'Approved': 'Approved', 'Credited': 'Credited' },
-        states: { 'planned': 'Planned', 'worked': 'Worked' }
+        states: { 'planned': 'Planned', 'worked': 'Worked' },
+        guideItems: [
+          'PF1–PF6 presets default to Inpatient (PF1–PF3: 07:00–15:00; PF4–PF6: 08:00–16:00) and auto-populate check-in/out.',
+          'Duty shifts track Work Status (Planned default / Worked); Leave & Money claims track Claim Status (Draft, Submitted, Approved, Credited).',
+          'Non-claimable shifts (Mon–Fri 13:00–22:00, 08:00–13:00, 22:00–08:00; Sunday ED 22:00–08:00) default to 0.0 hrs Log Only with manual override.',
+          'Leave (TOIL): cross-month bank (9h = 1 day; Half Day max 4.0h). Money (RM): ED-only, same YYYY-MM, max 8.0h/shift (Friday 22:00–08:00 max 2.0h).',
+          'Brought-Forward (B/F) hours stay strictly in TOIL and never feed the Money (RM) pool; over-claims are blocked.'
+        ]
       },
       bm: {
         appSubtitle: 'Bank Tugas & Tuntutan Ahli Farmasi', badgeLocal: 'Mod Tempatan', badgeBfLeaveOnly: 'TOIL Sahaja',
@@ -967,7 +1036,9 @@
         noUnitsMsg: 'Tiada unit ditetapkan.', managePfTitle: 'Urus Pratetap PF', btnAddPf: '+ Tambah PF', btnResetPf: 'Set Semula PF',
         lblPharmacyAreas: 'Kawasan Farmasi Satu Ketikan', lblPfQuickSelect: 'Pilih Pantas PF', pfLabelPlaceholder: 'Label (cth. PF7)',
         noPfPresets: 'Tiada pratetap PF ditetapkan.', cloudSyncTitle: 'Segerak Awan (Firebase + Google)',
-        btnSaveConfig: 'Simpan Konfigurasi Firebase', btnClearConfig: 'Padam Konfigurasi', backupTitle: 'Data & Sandaran',
+        cloudSignedOut: 'Belum log masuk', btnSaveConfig: 'Simpan Konfigurasi Firebase', btnClearConfig: 'Padam Konfigurasi',
+        btnGoogleSignIn: 'Log Masuk Google', btnSyncNow: 'Segerak Sekarang', btnSignOut: 'Log Keluar',
+        fullGuideTitle: 'Rujukan Aturan & Panduan', backupTitle: 'Data & Sandaran',
         btnDownloadJson: 'Sandaran JSON', btnImportJson: 'Pulihkan Fail JSON', dangerZone: 'Data Contoh & Set Semula',
         btnResetSample: 'Muat Data Contoh', clearAllBtn: 'Padam Semua Data',
         navToday: 'Hari Ini', navUpcoming: 'Akan Datang', navLogs: 'Log', navStatement: 'PDF', navSettings: 'Tetapan',
@@ -984,6 +1055,7 @@
         lblWorkStatus: 'Status', lblClaimStatus: 'Status Tuntutan', lblNote: 'Nota / Rujukan (Selamat PDPA)',
         notePlaceholder: 'cth: Liputan farmasi ED, ruj jadual #4', pdpaReminder: 'Peringatan: Jangan masukkan nama pesakit, No. IC/NRIC, atau MRN.',
         btnCancel: 'Batal', btnSave: 'Simpan Rekod', btnConfirm: 'Sahkan', btnEdit: 'Sunting', btnDelete: 'Padam', btnExportIcs: 'Eksport Kalendar .ics',
+        btnOpenFullGuide: 'Buka Panduan Penuh & Aturan →', btnGotIt: 'Faham',
         badgeToday: 'Hari Ini', badgeTomorrow: 'Esok', badgeWeekend: 'Hujung Minggu', badgePH: 'Cuti Umum', badgeLogOnly: 'Rekod Sahaja',
         badgeLeaveUsed: 'Cuti (TOIL)', badgeMoneyClaim: 'Tuntutan Wang (RM)', hrsUnit: 'jam', hrUnit: 'jam',
         daysWord: 'hari', dayWord: 'hari', shiftWord: 'syif', shiftsWord: 'syif',
@@ -1011,10 +1083,18 @@
         toastJson: 'Sandaran JSON dimuat turun', toastRestored: 'Sandaran dipulihkan', toastInvalidJson: 'Fail sandaran JSON tidak sah',
         toastLang: 'Bahasa ditukar ke Bahasa Melayu', toastFbSaved: 'Konfigurasi Firebase disimpan secara tempatan',
         toastFbCleared: 'Konfigurasi Firebase dipadam', toastFbInvalid: 'JSON firebaseConfig tidak sah',
-        toastInvalidHours: 'Sila masukkan jumlah jam yang sah (> 0)',
+        toastFbMissing: 'Simpan konfigurasi Firebase yang sah dahulu', toastCloudSynced: 'Disegerakkan dengan Firestore',
+        toastCloudError: 'Penyegerakan awan gagal', toastSignedOut: 'Telah log keluar', toastInvalidHours: 'Sila masukkan jumlah jam yang sah (> 0)',
         types: { 'Weekday PM Shift': 'Syif Petang Hari Biasa (13:00–22:00)', 'Weekday Split Day': 'Syif Berpecah Siang (08:00–13:00)', 'Overnight Call': 'Panggilan Semalaman (22:00–08:00)', 'Weekend / PH Duty': 'Tugas Hujung Minggu / Cuti Umum', 'Extra Shift': 'Syif Tambahan' },
         statuses: { 'Draft': 'Draf', 'Submitted': 'Dihantar', 'Approved': 'Diluluskan', 'Credited': 'Dikreditkan' },
-        states: { 'planned': 'Dirancang', 'worked': 'Telah Bekerja' }
+        states: { 'planned': 'Dirancang', 'worked': 'Telah Bekerja' },
+        guideItems: [
+          'Pratetap PF1–PF6 lalai ke Inpatient (PF1–PF3: 07:00–15:00; PF4–PF6: 08:00–16:00) dan mengisi masa masuk/keluar automatik.',
+          'Syif tugas menjejak Status Kerja (Dirancang lalai / Telah Bekerja); tuntutan Cuti & Wang menjejak Status Tuntutan.',
+          'Syif tidak layak (Isn–Jum 13:00–22:00, 08:00–13:00, 22:00–08:00; Ahad ED 22:00–08:00) lalai ke 0.0 jam Rekod Sahaja.',
+          'Cuti (TOIL): bank rentas bulan (9j = 1 hari; Separuh Hari maks 4.0j). Wang (RM): ED sahaja, bulan YYYY-MM sama, maks 8.0j/syif (Jumaat 22:00–08:00 maks 2.0j).',
+          'Baki Bawaan (B/H) kekal dalam TOIL sahaja dan tidak masuk ke kolam Wang (RM); tuntutan berlebihan disekat.'
+        ]
       }
     };
 
@@ -1208,6 +1288,9 @@
     }
     function saveData() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (cloudUser && cloudDb) {
+        syncToCloudNow(true);
+      }
     }
     function seedSampleData() {
       const ym = TODAY_STR.slice(0, 7);
@@ -1251,7 +1334,10 @@
       document.documentElement.lang = currentLang === 'bm' ? 'ms' : 'en';
       document.getElementById('langBtnEN').className = currentLang === 'en' ? 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition' : 'px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
       document.getElementById('langBtnBM').className = currentLang === 'bm' ? 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 brand-text-color shadow-sm transition' : 'px-2 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
-      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (el.id === 'cloudUserBadge' && cloudUser) return;
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
       document.getElementById('filterSearch').placeholder = t('searchPlaceholder');
       document.getElementById('newUnitSettingInput').placeholder = t('newUnitSettingPlaceholder');
       document.getElementById('newPfLabel').placeholder = t('pfLabelPlaceholder');
@@ -1260,6 +1346,11 @@
       document.getElementById('dutyUnitCustom').placeholder = t('customUnitPlaceholder');
       document.getElementById('dutyNote').placeholder = t('notePlaceholder');
       document.getElementById('redeemNote').placeholder = t('redeemNotePlaceholder');
+      const guideList = document.getElementById('settingsGuideList');
+      if (guideList) {
+        const items = (I18N[currentLang] && I18N[currentLang].guideItems) || I18N.en.guideItems;
+        guideList.innerHTML = items.map(pt => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full brand-bg shrink-0"></span><span>${escapeHTML(pt)}</span></li>`).join('');
+      }
       populateSelectOptions();
       updateLeaveChipLabels();
       const now = new Date(), loc = currentLang === 'bm' ? 'ms-MY' : 'en-GB';
@@ -1775,8 +1866,124 @@
       try { const raw = localStorage.getItem(FB_CONFIG_KEY); if (raw && !document.getElementById('firebaseConfigInput').value) document.getElementById('firebaseConfigInput').value = raw; } catch (e) {}
     }
     function saveSettings() { state.settings.toilRatio = Math.max(1, Number(document.getElementById('settingToilRatio').value) || 9); state.settings.hourlyRate = Math.max(0, Number(document.getElementById('settingHourlyRate').value) || 0); saveData(); renderAll(); showToast(t('toastPrefs')); }
-    function saveFirebaseConfig() { try { const p = JSON.parse(document.getElementById('firebaseConfigInput').value); if (!p.apiKey || !p.projectId) throw new Error('Invalid'); localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(p, null, 2)); showToast(t('toastFbSaved')); } catch (e) { showToast(t('toastFbInvalid')); } }
-    function clearFirebaseConfig() { try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {} document.getElementById('firebaseConfigInput').value = ''; showToast(t('toastFbCleared')); }
+
+    function parseFirebaseConfigRaw() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim() || localStorage.getItem(FB_CONFIG_KEY) || '';
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (!p || !p.apiKey || !p.projectId) throw new Error('Invalid');
+      return p;
+    }
+    function saveFirebaseConfig() {
+      try {
+        const p = parseFirebaseConfigRaw();
+        if (!p) { showToast(t('toastFbInvalid')); return; }
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(p, null, 2));
+        showToast(t('toastFbSaved'));
+      } catch (e) { showToast(t('toastFbInvalid')); }
+    }
+    function clearFirebaseConfig() {
+      try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+      document.getElementById('firebaseConfigInput').value = '';
+      showToast(t('toastFbCleared'));
+    }
+    function updateCloudUI() {
+      const badge = document.getElementById('cloudUserBadge');
+      const statusLabel = document.getElementById('cloudStatusLabel');
+      const signOutBtn = document.getElementById('googleSignOutBtn');
+      if (cloudUser) {
+        badge.textContent = cloudUser.email || cloudUser.uid;
+        if (statusLabel) statusLabel.textContent = 'Cloud Sync';
+        if (signOutBtn) signOutBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = t('cloudSignedOut');
+        if (statusLabel) statusLabel.textContent = t('badgeLocal');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+      }
+    }
+    async function initFirebaseClient() {
+      const cfg = parseFirebaseConfigRaw();
+      if (!cfg) return null;
+      const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+      ]);
+      if (!cloudApp) cloudApp = initializeApp(cfg, 'dutybank-cloud');
+      cloudAuth = authMod.getAuth(cloudApp);
+      cloudDb = fsMod.getFirestore(cloudApp);
+      return { authMod, fsMod };
+    }
+    async function signInWithGoogleCloud() {
+      try {
+        const mod = await initFirebaseClient();
+        if (!mod) { showToast(t('toastFbMissing')); return; }
+        const provider = new mod.authMod.GoogleAuthProvider();
+        const cred = await mod.authMod.signInWithPopup(cloudAuth, provider);
+        cloudUser = cred.user;
+        updateCloudUI();
+        const ref = mod.fsMod.doc(cloudDb, 'users', cloudUser.uid, 'dutylog', 'data');
+        const snap = await mod.fsMod.getDoc(ref);
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (Array.isArray(remote.duties)) {
+            state.duties = remote.duties;
+            state.units = Array.isArray(remote.units) && remote.units.length ? remote.units : [...DEFAULT_UNITS];
+            state.pfPresets = Array.isArray(remote.pfPresets) && remote.pfPresets.length ? remote.pfPresets.filter(isValidPfPreset) : cloneDefaultPfPresets();
+            state.profile = { ...state.profile, ...(remote.profile || {}) };
+            state.openingBalance = { ...state.openingBalance, ...(remote.openingBalance || {}) };
+            state.settings = { ...state.settings, ...(remote.settings || {}) };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            applyTheme(state.settings.darkMode);
+            if (state.settings.brandColor) applyBrandColor(state.settings.brandColor, false);
+            applyLanguage();
+            renderAll();
+          }
+        } else {
+          await syncToCloudNow(true);
+        }
+        if (cloudUnsub) cloudUnsub();
+        cloudUnsub = mod.fsMod.onSnapshot(ref, s => {
+          if (!s.exists() || s.metadata.hasPendingWrites) return;
+          const remote = s.data();
+          if (Array.isArray(remote.duties)) {
+            state.duties = remote.duties;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          }
+        });
+        showToast(t('toastCloudSynced'));
+      } catch (e) {
+        showToast(t('toastCloudError'));
+      }
+    }
+    async function syncToCloudNow(silent = false) {
+      try {
+        if (!cloudUser || !cloudDb) {
+          const mod = await initFirebaseClient();
+          if (!mod || !cloudAuth.currentUser) { if (!silent) showToast(t('toastFbMissing')); return; }
+          cloudUser = cloudAuth.currentUser;
+        }
+        const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const ref = fsMod.doc(cloudDb, 'users', cloudUser.uid, 'dutylog', 'data');
+        await fsMod.setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true });
+        if (!silent) showToast(t('toastCloudSynced'));
+      } catch (e) {
+        if (!silent) showToast(t('toastCloudError'));
+      }
+    }
+    async function signOutCloud() {
+      try {
+        if (cloudUnsub) { cloudUnsub(); cloudUnsub = null; }
+        if (cloudAuth) {
+          const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+          await authMod.signOut(cloudAuth);
+        }
+      } catch (e) {}
+      cloudUser = null;
+      updateCloudUI();
+      showToast(t('toastSignedOut'));
+    }
 
     function csvCell(v) { return `"${String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`; }
     function exportCSV() {
@@ -1824,6 +2031,164 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    const CONTEXT_HELP = {
+      en: {
+        dashboard: {
+          title: 'Today — Quick Help',
+          note: 'New shifts default to Planned (Dirancang). Tap + Log Shift or Use Bank anytime.',
+          points: [
+            'PF1–PF6 presets default to Inpatient (PF1–PF3: 07:00–15:00; PF4–PF6: 08:00–16:00) and auto-populate check-in/out.',
+            'Non-claimable shifts (Mon–Fri 13:00–22:00, 08:00–13:00, 22:00–08:00; Sunday ED 22:00–08:00) default to 0.0 hrs claimable.',
+            'Available Hours Bank (TOIL) spans across months (including B/F hours); Money Pool (RM) is ED-only within the same YYYY-MM month.'
+          ]
+        },
+        upcoming: {
+          title: 'Upcoming Duty — Quick Help',
+          note: 'Use Confirm Actual Times after completing a shift to switch its Work Status to Worked.',
+          points: [
+            'Planned shifts stay listed here until marked Worked.',
+            'Identical check-in and check-out times are blocked; overnight-aware overlap warnings flag conflicting shifts on the same date.',
+            'Export any shift to your calendar using Add to Calendar (.ics).'
+          ]
+        },
+        history: {
+          title: 'Logs & Claims — Quick Help',
+          note: 'CSV exports match your active By Year or By Month filter.',
+          points: [
+            'Defaults to By Year (All Years / YYYY); toggle to By Month (YYYY-MM) when needed.',
+            'Duty shifts track Work Status (Planned / Worked); Leave & Money claims track Claim Status (Draft / Submitted / Approved / Credited).',
+            'B/F hours stay strictly in the TOIL bank; ED Money claims are capped at 8.0h/shift (Friday 22:00–08:00 capped at 2.0h) with over-claim blocking.'
+          ]
+        },
+        statement: {
+          title: 'Monthly Duty Statement — Quick Help',
+          note: 'Fill Name, IC Number, and Department in Settings so they appear on printed PDFs.',
+          points: [
+            'Select the YYYY-MM month and tap Print / Save PDF to export via your browser print dialog.',
+            'Summarizes claimable vs. log-only hours, TOIL bank, same-month ED money pool, and claim statuses.',
+            'Includes an IC Number verification block and @media print layout that hides navigation and modals.'
+          ]
+        },
+        settings: {
+          title: 'Settings — Quick Help',
+          note: 'All data works offline in localStorage; Firebase Google Sign-In and image theming are optional.',
+          points: [
+            'Manage Units supports Inpatient, ED, custom pharmacy areas, and apostrophe-safe deletion.',
+            'Edit PF1–PF6 labels, units, and timings—or reset to Inpatient defaults anytime.',
+            'Upload an image to extract up to 5 offline canvas swatches (dutybank_theme), or export/restore JSON backups.'
+          ]
+        },
+        dutyModal: {
+          title: 'Log Shift — Rule Reminders',
+          note: 'Manual override on Count toward Available Hours Bank is respected across TOIL and Money calculations.',
+          points: [
+            'Selecting a timed shift pattern, PF preset, or quick timing auto-populates check-in and check-out.',
+            'Weekday 13:00–22:00, 08:00–13:00, 22:00–08:00 and Sunday ED 22:00–08:00 auto-uncheck claimable (0.0 hrs log-only).',
+            'Friday overnight shifts (22:00–08:00) at ED are strictly capped at 2.0 hours for Money (RM) redemption.'
+          ]
+        },
+        redeemModal: {
+          title: 'Use Bank — Claim Rules',
+          note: 'Over-claims are blocked automatically based on your live Remaining after claim preview.',
+          points: [
+            'Leave (TOIL): Cross-month bank (default 9h = 1 day); Half Day is capped at 4.0 hours maximum.',
+            'Money (RM): ED-only, same YYYY-MM month, 8.0h/shift cap (Friday 22:00–08:00 capped at 2.0h).',
+            'Track approval progress via Claim Status (Draft, Submitted, Approved, Credited).'
+          ]
+        }
+      },
+      bm: {
+        dashboard: {
+          title: 'Hari Ini — Bantuan Pantas',
+          note: 'Syif baharu lalai ke Dirancang (Planned). Tekan + Rekod Syif atau Guna Bank bila-bila masa.',
+          points: [
+            'Pratetap PF1–PF6 lalai ke Inpatient (PF1–PF3: 07:00–15:00; PF4–PF6: 08:00–16:00) dan mengisi masa masuk/keluar automatik.',
+            'Syif tidak layak (Isn–Jum 13:00–22:00, 08:00–13:00, 22:00–08:00; Ahad ED 22:00–08:00) lalai ke 0.0 jam boleh tuntut.',
+            'Bank Jam Tersedia (TOIL) merentas bulan (termasuk B/H); Kolam Wang (RM) khas untuk ED dalam bulan YYYY-MM sama.'
+          ]
+        },
+        upcoming: {
+          title: 'Akan Datang — Bantuan Pantas',
+          note: 'Guna Sahkan Masa Sebenar selepas syif selesai untuk menukar Status Kerja ke Telah Bekerja.',
+          points: [
+            'Syif Dirancang kekal di sini sehingga ditanda Telah Bekerja.',
+            'Masa masuk dan keluar yang sama disekat; amaran pertindihan mengesan syif bertindih termasuk syif semalaman.',
+            'Eksport syif ke kalendar menggunakan Eksport Kalendar .ics.'
+          ]
+        },
+        history: {
+          title: 'Log & Tuntutan — Bantuan Pantas',
+          note: 'Eksport CSV mengikut penapis Mengikut Tahun atau Mengikut Bulan yang aktif.',
+          points: [
+            'Lalai ke Mengikut Tahun (Semua Tahun / YYYY); tukar ke Mengikut Bulan (YYYY-MM) bila perlu.',
+            'Syif tugas menjejak Status Kerja (Dirancang / Telah Bekerja); tuntutan Cuti & Wang menjejak Status Tuntutan.',
+            'Baki B/H kekal dalam bank TOIL sahaja; tuntutan Wang ED dihadkan 8.0j/syif (Jumaat 22:00–08:00 maks 2.0j) dengan sekatan lebihan.'
+          ]
+        },
+        statement: {
+          title: 'Penyata Tugas Bulanan — Bantuan Pantas',
+          note: 'Isi Nama, No. IC dan Jabatan di Tetapan supaya dipaparkan pada PDF bercetak.',
+          points: [
+            'Pilih bulan YYYY-MM dan tekan Cetak / Simpan PDF untuk mengeksport melalui dialog cetak pelayar.',
+            'Meringkaskan jam layak lwn. rekod sahaja, bank TOIL, kolam wang ED bulan sama dan status tuntutan.',
+            'Menyertakan blok pengesahan No. IC serta susun atur @media print yang menyembunyikan navigasi dan modal.'
+          ]
+        },
+        settings: {
+          title: 'Tetapan — Bantuan Pantas',
+          note: 'Semua data berfungsi luar talian dalam localStorage; Firebase Google Sign-In dan tema imej adalah pilihan.',
+          points: [
+            'Urus Unit menyokong Inpatient, ED, kawasan farmasi tersuai dan pemadaman selamat untuk apostrofi.',
+            'Sunting label, unit dan masa PF1–PF6—atau tetapkan semula ke lalai Inpatient bila-bila masa.',
+            'Muat naik imej untuk mengekstrak sehingga 5 warna kanvas luar talian (dutybank_theme), atau sandar/pulih JSON.'
+          ]
+        },
+        dutyModal: {
+          title: 'Rekod Syif — Peringatan Aturan',
+          note: 'Pilihan manual Kira ke dalam Bank Jam Tersedia dihormati dalam pengiraan TOIL dan Wang.',
+          points: [
+            'Memilih corak syif bermasa, pratetap PF atau masa pantas akan mengisi masa masuk dan keluar secara automatik.',
+            'Hari bekerja 13:00–22:00, 08:00–13:00, 22:00–08:00 dan Ahad ED 22:00–08:00 menyahpilih tuntutan secara automatik.',
+            'Syif malam Jumaat (22:00–08:00) di ED dihadkan kepada maksimum 2.0 jam untuk tebusan Wang (RM).'
+          ]
+        },
+        redeemModal: {
+          title: 'Guna Bank — Aturan Tuntutan',
+          note: 'Tuntutan melebihi baki disekat secara automatik berdasarkan pratonton Baki selepas tebusan.',
+          points: [
+            'Cuti (TOIL): Bank merentas bulan (lalai 9j = 1 hari); Separuh Hari dihadkan maksimum 4.0 jam.',
+            'Wang (RM): ED sahaja, bulan YYYY-MM sama, maks 8.0j/syif (Jumaat 22:00–08:00 maks 2.0j).',
+            'Jejak status kelulusan melalui Status Tuntutan (Draf, Dihantar, Diluluskan, Dikreditkan).'
+          ]
+        }
+      }
+    };
+
+    let activeHelpContext = 'dashboard';
+    function openHelpModal(ctx = 'dashboard') {
+      activeHelpContext = ctx;
+      const dict = (CONTEXT_HELP[currentLang] || CONTEXT_HELP.en)[ctx] || (CONTEXT_HELP.en)[ctx] || CONTEXT_HELP.en.dashboard;
+      document.getElementById('helpModalTitle').textContent = dict.title;
+      document.getElementById('helpModalRuleNote').textContent = dict.note;
+      document.getElementById('helpModalPoints').innerHTML = dict.points.map(pt => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full brand-bg shrink-0"></span><span>${escapeHTML(pt)}</span></li>`).join('');
+      document.getElementById('helpModal').classList.remove('hidden');
+    }
+    function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
+    function handleHelpBackdropClick(e) { if (e.target && e.target.id === 'helpModal') closeHelpModal(); }
+    function jumpToFullGuideFromHelp() {
+      closeHelpModal();
+      closeDutyModal();
+      closeRedeemModal();
+      switchTab('settings');
+      document.getElementById('settingsGuideList')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const hm = document.getElementById('helpModal');
+        if (hm && !hm.classList.contains('hidden')) { closeHelpModal(); return; }
+      }
+    });
+
     function init() {
       loadData(); applyTheme(state.settings.darkMode); applyBrandColor(state.settings.brandColor || DEFAULT_BRAND_COLOR, false);
       applyLanguage();
@@ -1831,6 +2196,7 @@
       document.getElementById('filterYear').value = TODAY_STR.slice(0, 4);
       document.getElementById('statementMonth').value = TODAY_STR.slice(0, 7);
       setHistoryPeriodMode('year');
+      updateCloudUI();
       renderAll();
     }
     window.addEventListener('DOMContentLoaded', init);
