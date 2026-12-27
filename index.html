@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -115,18 +115,18 @@
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openRedeemModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span data-i18n="btnUseBank">Use Bank (Leave / RM)</span>
+            <span data-i18n="btnUseBank">Use Bank</span>
           </button>
           <button type="button" onclick="openDutyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span data-i18n="btnLogShift">Log Shift</span>
+            <span data-i18n="btnLogShift">+ Log Shift</span>
           </button>
         </div>
       </div>
 
       <!-- Hours Bank KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <!-- Available Hours Bank (Cross-month for TOIL, includes Brought-Forward) -->
+        <!-- Available Hours Bank (Cross-month for TOIL, 9 hrs = 1 day default, includes Brought-Forward) -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiAvailableTitle">Available Hours Bank</span>
@@ -140,26 +140,26 @@
             <button type="button" onclick="openRedeemModal(null, 'leave')" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline" data-i18n="quickUseLeave">+ Leave</button>
           </div>
           <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
-            <span id="kpiOpeningBreakdown" class="truncate">Brought forward: 0.0h</span>
+            <span id="kpiOpeningBreakdown" class="truncate">B/F: 0.0h</span>
             <button type="button" onclick="openOpeningModal()" class="shrink-0 font-bold text-teal-600 dark:text-teal-400 hover:underline" data-i18n="btnEditOpening">Set B/F</button>
           </div>
         </div>
 
-        <!-- Same-Month Money (RM) Eligibility -->
+        <!-- This Month Money Pool (RM) — ED only, capped at 8 hrs/shift, same YYYY-MM month -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiMonthMoneyTitle">This Month Money Pool</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="kpiMonthMoneyTitle">This Month Money Pool (RM)</span>
             <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </span>
           </div>
           <p id="kpiMonthMoneyHours" class="text-2xl font-extrabold text-slate-900 dark:text-white">0.0 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
           <div class="flex items-center justify-between gap-2 mt-0.5">
-            <p id="kpiMonthMoneySub" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Same-month only</p>
+            <p id="kpiMonthMoneySub" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">ED only · Max 8h/shift</p>
             <button type="button" onclick="openRedeemModal(null, 'money')" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline" data-i18n="quickUseMoney">+ RM</button>
           </div>
-          <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 truncate" id="kpiMonthMoneyRuleNote">
-            YYYY-MM strict match
+          <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiMonthMoneyRuleNote">
+            ED only · 8h max/shift · same YYYY-MM
           </div>
         </div>
 
@@ -185,13 +185,13 @@
         </div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar">
           <button type="button" onclick="openPresetModal('pm_shift')" class="shrink-0 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 text-xs font-bold hover:brightness-95 transition" data-i18n="presetPmShift">
-            Weekday 13:00–22:00 (9h)
+            Weekday 13:00–22:00 (Log)
           </button>
           <button type="button" onclick="openPresetModal('split_day')" class="shrink-0 px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 border border-sky-200/80 dark:border-sky-800/60 text-xs font-bold hover:brightness-95 transition" data-i18n="presetSplitDay">
-            Weekday 08:00–13:00 (5h)
+            Weekday 08:00–13:00 (Log)
           </button>
           <button type="button" onclick="openPresetModal('split_overnight')" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/60 text-xs font-bold hover:brightness-95 transition" data-i18n="presetSplitOvernight">
-            Overnight 22:00–08:00 (10h)
+            Overnight 22:00–08:00 (Log)
           </button>
           <button type="button" onclick="openRedeemModal(null, 'leave')" class="shrink-0 px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-200 border border-purple-200/80 dark:border-purple-800/60 text-xs font-bold hover:brightness-95 transition" data-i18n="presetClaimLeave">
             Claim as Leave (TOIL)
@@ -231,7 +231,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold tracking-tight" data-i18n="logsTitle">Logs &amp; Claims Ledger</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Filterable duty bank, leave redemptions &amp; same-month money claims</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="logsSubtitle">Filterable duty bank, leave redemptions &amp; ED same-month money claims</p>
         </div>
         <button type="button" onclick="exportCSV()" class="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -244,7 +244,7 @@
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="bankSummaryTitle">Hours Bank Summary</h3>
           <div class="flex items-center gap-2">
-            <span id="bankRuleLabel" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">8h = 1 day · RM 0/hr</span>
+            <span id="bankRuleLabel" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">9h = 1 day · RM 0/hr</span>
             <button type="button" onclick="openOpeningModal()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="btnEditOpening">Set B/F</button>
           </div>
         </div>
@@ -254,7 +254,7 @@
             <p id="bankOpeningHrs" class="text-base font-extrabold text-indigo-700 dark:text-indigo-300">0.0h</p>
           </div>
           <div class="p-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40">
-            <p class="text-[11px] text-teal-700 dark:text-teal-300" data-i18n="bankRecorded">Recorded</p>
+            <p class="text-[11px] text-teal-700 dark:text-teal-300" data-i18n="bankRecorded">Claimable</p>
             <p id="bankRecordedHrs" class="text-base font-extrabold text-teal-700 dark:text-teal-300">0.0h</p>
           </div>
           <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40">
@@ -298,7 +298,7 @@
     <section id="view-guide" class="hidden space-y-4 fade-in">
       <div>
         <h2 class="text-xl font-extrabold tracking-tight" data-i18n="guideTitle">Guide &amp; Help</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="guideSubtitle">How DutyBank tracks shifts, brought-forward balances, leave redemptions, and same-month money claims</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="guideSubtitle">Quick start, Hours Bank rules, PDPA privacy &amp; Cloud Sync</p>
       </div>
       <div id="guideContent" class="space-y-3"></div>
     </section>
@@ -307,7 +307,7 @@
     <section id="view-settings" class="hidden space-y-4 fade-in">
       <div>
         <h2 class="text-xl font-extrabold tracking-tight" data-i18n="settingsTitle">Settings</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Brought-forward balance, bank ratios, units, Cloud Sync &amp; backup</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="settingsSubtitle">Opening balance, TOIL ratio, Units, PF Presets, Cloud Sync &amp; backup</p>
       </div>
 
       <!-- Opening / Brought-Forward Hours Bank -->
@@ -316,7 +316,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" data-i18n="openingTitle">Opening / Brought-Forward Hours Bank</h3>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300" data-i18n="badgeBf">B/F</span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="openingDesc">Insert hours already accumulated before you started using DutyBank. Added directly to your cross-month Available Hours Bank.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="openingDesc">Insert hours already accumulated before using DutyBank. Added directly to your cross-month Available Hours Bank.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -338,7 +338,7 @@
           <input id="settingOpeningMoneyEligible" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600 rounded" />
           <div class="text-xs">
             <p class="font-semibold text-slate-800 dark:text-slate-100" data-i18n="lblOpeningMoneyEligible">Eligible for Same-Month Money Pool</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="openingMoneyEligibleDesc">Default OFF so legacy hours do not accidentally inflate a specific month's money claim unless explicitly enabled.</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="openingMoneyEligibleDesc">Default OFF so legacy hours do not inflate a specific month's ED money claim unless explicitly enabled.</p>
           </div>
         </label>
 
@@ -380,15 +380,15 @@
         </button>
       </div>
 
-      <!-- Manage Units / Wad / Kaunter -->
+      <!-- Manage Units (Defaults: Inpatient, ED — Add & Delete) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="manageUnitsTitle">Manage Units / Wards / Counters</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="manageUnitsDesc">Predefined Malaysian hospital units are built in. Add or remove custom units below.</p>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="manageUnitsTitle">Manage Units</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="manageUnitsDesc">Default units are Inpatient and ED. You can add new units or delete existing ones anytime. Money (RM) claims apply strictly to ED.</p>
         <div class="flex gap-2">
           <input id="newUnitSettingInput" type="text" class="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <button type="button" onclick="addCustomUnitFromSettings()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnAddUnit">+ Add</button>
+          <button type="button" onclick="addUnitFromSettings()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="btnAddUnit">+ Add</button>
         </div>
-        <div id="customUnitsList" class="flex flex-wrap gap-1.5"></div>
+        <div id="unitsListContainer" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- Manage PF Presets (Editable PF1–PF6) -->
@@ -397,10 +397,10 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="managePfTitle">Manage PF Presets</h3>
           <button type="button" onclick="resetPfPresetsToDefault()" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline" data-i18n="btnResetPf">Reset PF Defaults</button>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="managePfDesc">Customize quick-select PF buttons (label, unit, start and end time) shown in the Log Shift modal.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="managePfDesc">Edit quick-select PF buttons (label, unit, start &amp; end time) shown in the Log Shift modal.</p>
         <div id="pfPresetsList" class="space-y-2"></div>
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
-          <input id="newPfLabel" type="text" placeholder="PF7" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="newPfLabel" type="text" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           <select id="newPfUnit" class="px-2.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
           <input id="newPfStart" type="time" value="07:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           <input id="newPfEnd" type="time" value="15:00" class="px-2 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -414,7 +414,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="cloudSyncTitle">Cloud Sync (Firebase + Google)</h3>
           <span id="settingsSyncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-i18n="badgeLocal">Local Mode</span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="cloudSyncDesc">Optional: Paste your firebaseConfig JSON/object to sync across devices with Google Sign-In. Leave blank for offline Local Mode.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="cloudSyncDesc">Optional: Paste your firebaseConfig JSON/object to sync across devices with Google Sign-In (saved under users/{uid}/dutylog/data). Leave blank for offline Local Mode.</p>
 
         <textarea id="firebaseConfigInput" rows="4" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }' class="w-full px-3 py-2 text-[11px] font-mono rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
 
@@ -479,7 +479,7 @@
   <!-- Floating Log Shift Button -->
   <button type="button" onclick="openDutyModal()" class="fixed right-4 bottom-20 z-30 flex items-center gap-2 px-4 py-3.5 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-sm shadow-lg shadow-teal-600/35 transition">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-    <span class="hidden sm:inline" data-i18n="btnLogShift">Log Shift</span>
+    <span class="hidden sm:inline" data-i18n="btnLogShiftShort">Log Shift</span>
   </button>
 
   <!-- Bottom Navigation -->
@@ -519,7 +519,7 @@
       </div>
 
       <form onsubmit="saveOpeningBalanceFromModal(event)" class="p-5 space-y-4">
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="openingDesc">Insert hours already accumulated before you started using DutyBank. Added directly to your cross-month Available Hours Bank.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="openingDesc">Insert hours already accumulated before using DutyBank. Added directly to your cross-month Available Hours Bank.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -541,7 +541,7 @@
           <input id="modalOpeningMoneyEligible" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600 rounded" />
           <div class="text-xs">
             <p class="font-semibold text-slate-800 dark:text-slate-100" data-i18n="lblOpeningMoneyEligible">Eligible for Same-Month Money Pool</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="openingMoneyEligibleDesc">Default OFF so legacy hours do not accidentally inflate a specific month's money claim unless explicitly enabled.</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="openingMoneyEligibleDesc">Default OFF so legacy hours do not inflate a specific month's ED money claim unless explicitly enabled.</p>
           </div>
         </label>
 
@@ -568,9 +568,9 @@
 
         <!-- Scenario Presets -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" onclick="applyShiftPreset('pm_shift')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/60 text-[11px] font-bold" data-i18n="presetPmShift">Weekday 13:00–22:00 (9h)</button>
-          <button type="button" onclick="applyShiftPreset('split_day')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200 border border-sky-200/70 dark:border-sky-800/60 text-[11px] font-bold" data-i18n="presetSplitDay">Weekday 08:00–13:00 (5h)</button>
-          <button type="button" onclick="applyShiftPreset('split_overnight')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] font-bold" data-i18n="presetSplitOvernight">Overnight 22:00–08:00 (10h)</button>
+          <button type="button" onclick="applyShiftPreset('pm_shift')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/60 text-[11px] font-bold" data-i18n="presetPmShift">Weekday 13:00–22:00 (Log)</button>
+          <button type="button" onclick="applyShiftPreset('split_day')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200 border border-sky-200/70 dark:border-sky-800/60 text-[11px] font-bold" data-i18n="presetSplitDay">Weekday 08:00–13:00 (Log)</button>
+          <button type="button" onclick="applyShiftPreset('split_overnight')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] font-bold" data-i18n="presetSplitOvernight">Overnight 22:00–08:00 (Log)</button>
         </div>
 
         <!-- Dynamic PF Quick-Select Buttons -->
@@ -583,7 +583,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
             <label class="block text-xs font-semibold mb-1" data-i18n="lblDate">Date</label>
-            <input id="dutyDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="dutyDate" type="date" required oninput="onDutyDateOrTimeChange()" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
             <input id="dutyPH" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
@@ -597,7 +597,7 @@
           <select id="dutyType" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
         </div>
 
-        <!-- Unit / Ward / Counter Dropdown + Inline Add New -->
+        <!-- Unit Dropdown + Inline Add New -->
         <div>
           <label class="block text-xs font-semibold mb-1" data-i18n="lblUnit">Unit / Ward / Counter</label>
           <select id="dutyUnitSelect" required onchange="onUnitSelectChange()" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
@@ -608,11 +608,11 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[11px] font-semibold mb-1" data-i18n="lblStart">Check-In</label>
-            <input id="dutyStart" type="time" required oninput="updateModalPreview()" class="w-full px-2 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="dutyStart" type="time" required oninput="onDutyDateOrTimeChange()" class="w-full px-2 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold mb-1" data-i18n="lblEnd">Check-Out</label>
-            <input id="dutyEnd" type="time" required oninput="updateModalPreview()" class="w-full px-2 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="dutyEnd" type="time" required oninput="onDutyDateOrTimeChange()" class="w-full px-2 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold mb-1 text-slate-500 dark:text-slate-400" data-i18n="lblSchedEnd">Sched. End</label>
@@ -676,11 +676,11 @@
     </div>
   </div>
 
-  <!-- ==================== USE BANK MODAL (LEAVE / TOIL OR SAME-MONTH MONEY / RM) ==================== -->
+  <!-- ==================== USE BANK MODAL (MINIMAL: LEAVE / TOIL OR SAME-MONTH ED MONEY / RM) ==================== -->
   <div id="redeemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10">
-        <h3 id="redeemModalTitle" class="text-base font-extrabold text-purple-700 dark:text-purple-400" data-i18n="redeemModalTitle">Use Available Hours</h3>
+        <h3 id="redeemModalTitle" class="text-base font-extrabold text-purple-700 dark:text-purple-400" data-i18n="redeemModalTitle">Use Bank</h3>
         <button type="button" onclick="closeRedeemModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -689,7 +689,7 @@
       <form id="redeemForm" onsubmit="saveRedeemEntry(event)" class="p-5 space-y-4">
         <input type="hidden" id="redeemId" />
 
-        <!-- Available Balance Banner (Adapts to Leave vs Same-Month Money) -->
+        <!-- Available Balance Banner -->
         <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/60">
           <div>
             <p id="redeemAvailableLabel" class="text-[11px] font-semibold text-purple-700 dark:text-purple-300" data-i18n="redeemAvailableLabel">Available Hours Bank</p>
@@ -711,7 +711,7 @@
           <p id="redeemSameMonthRuleHint" class="hidden text-[11px] font-medium text-emerald-700 dark:text-emerald-300 mt-1" data-i18n="sameMonthRuleHint"></p>
         </div>
 
-        <!-- Leave Duration Pills -->
+        <!-- Leave Duration Pills (9h Full / 4.5h Half / Custom) -->
         <div id="leaveDurationSection" class="space-y-2">
           <label class="block text-xs font-semibold" data-i18n="lblLeaveDuration">Leave Duration</label>
           <div class="grid grid-cols-3 gap-2">
@@ -720,7 +720,7 @@
             <button type="button" id="durBtnCustom" onclick="setRedeemDuration('custom')" class="py-2 px-2 rounded-xl text-xs font-bold border transition" data-i18n="durCustom">Custom</button>
           </div>
           <div id="redeemCustomWrap" class="hidden pt-1">
-            <input id="redeemCustomHours" type="number" step="0.5" min="0.5" max="500" oninput="updateRedeemPreview()" placeholder="e.g., 2.5" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <input id="redeemCustomHours" type="number" step="0.5" min="0.5" max="500" oninput="updateRedeemPreview()" placeholder="e.g., 3.0" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
           </div>
         </div>
 
@@ -741,7 +741,7 @@
         <!-- Deduction Preview & Balance Warning -->
         <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800">
           <span class="text-slate-500 dark:text-slate-400" data-i18n="lblDeductedHours">Hours to deduct:</span>
-          <span id="redeemCalculatedHrs" class="font-extrabold text-purple-700 dark:text-purple-300">-8.0 hrs</span>
+          <span id="redeemCalculatedHrs" class="font-extrabold text-purple-700 dark:text-purple-300">-9.0 hrs</span>
         </div>
         <p id="redeemBalanceWarning" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400" data-i18n="warnExceedsBalance">Note: This exceeds your available balance.</p>
 
@@ -785,18 +785,16 @@
 
   <script>
     // ==================== CONSTANTS & STATE ====================
-    const STORAGE_KEY = 'dutybank_hospital_v1';
-    const LANG_KEY = 'dutybank_lang';
+    const STORAGE_KEY = 'dutybank_hospital_v2';
+    const LANG_KEY = 'dutylog_lang';
     const FB_CONFIG_KEY = 'dutybank_firebase_config_v1';
     const TODAY_STR = getLocalDateISO(new Date());
     const ADD_NEW_UNIT_VAL = '__ADD_NEW_UNIT__';
 
-    const PREDEFINED_UNITS = [
-      'Outpatient Pharmacy (OPD)',
-      'Inpatient Pharmacy',
-      'Emergency & Trauma (ED)',
-      'Medical Ward 4B',
-      'Surgical Ward',
+    const DEFAULT_UNITS = ['Inpatient', 'ED'];
+    const SHIFT_TYPES = ['Weekday PM Shift', 'Weekday Split Day', 'Overnight Call', 'Weekend / PH Duty', 'Extra Shift'];
+    const CLAIM_STATUSES = ['Draft', 'Submitted', 'Approved', 'Credited'];
+    const RECORD_STATES = ['Completed', 'Scheduled'];
     const DEFAULT_PF_PRESETS = [
       { id: 'pf1', label: 'PF1', unit: 'ED', start: '07:00', end: '15:00' },
       { id: 'pf2', label: 'PF2', unit: 'ED', start: '07:00', end: '15:00' },
@@ -812,7 +810,7 @@
 
     let state = {
       duties: [],
-      customUnits: [],
+      units: [...DEFAULT_UNITS],
       pfPresets: cloneDefaultPfPresets(),
       openingBalance: {
         hours: 0,
@@ -830,7 +828,7 @@
     let currentLang = 'en';
     let fb = { ready: false, app: null, auth: null, db: null, user: null, modules: null };
 
-    // ==================== BILINGUAL DICTIONARY ====================
+    // ==================== BILINGUAL DICTIONARY (EN | BM) ====================
     const I18N = {
       en: {
         appSubtitle: 'Hospital Staff Duty & Hours Bank',
@@ -839,45 +837,46 @@
         badgeBf: 'B/F',
         themeTooltip: 'Toggle Dark / Light Mode',
         exportCsv: 'Export CSV',
-        btnUseBank: 'Use Bank (Leave / RM)',
-        btnLogShift: 'Log Shift',
+        btnUseBank: 'Use Bank',
+        btnLogShift: '+ Log Shift',
+        btnLogShiftShort: 'Log Shift',
         kpiAvailableTitle: 'Available Hours Bank',
         quickUseLeave: '+ Leave',
         btnEditOpening: 'Set B/F',
-        kpiMonthMoneyTitle: 'This Month Money Pool',
-        sameMonthOnlySub: 'Same-month only',
+        kpiMonthMoneyTitle: 'This Month Money Pool (RM)',
+        sameMonthOnlySub: 'ED only · Max 8h/shift',
         quickUseMoney: '+ RM',
-        kpiMonthMoneyRuleNote: 'YYYY-MM strict match (B/F excluded unless enabled)',
+        kpiMonthMoneyRuleNote: 'ED only · 8h max/shift · same YYYY-MM',
         kpiNextTitle: 'Next Scheduled Duty',
         noUpcomingShort: 'No upcoming duty',
         tapToSchedule: 'Tap + Add Upcoming Duty to plan',
         tapUpcomingHint: 'View upcoming roster & .ics export',
         quickPresetsTitle: 'Quick Duty Presets',
         btnAddUpcoming: '+ Add Upcoming Duty',
-        presetPmShift: 'Weekday 13:00–22:00 (9h)',
-        presetSplitDay: 'Weekday 08:00–13:00 (5h)',
-        presetSplitOvernight: 'Overnight 22:00–08:00 (10h)',
+        presetPmShift: 'Weekday 13:00–22:00 (Log)',
+        presetSplitDay: 'Weekday 08:00–13:00 (Log)',
+        presetSplitOvernight: 'Overnight 22:00–08:00 (Log)',
         presetClaimLeave: 'Claim as Leave (TOIL)',
         presetClaimMoney: 'Claim as Money (RM)',
         todaysEntries: "Today's Entries",
         addForToday: '+ Add for today',
         emptyTodayTitle: 'No entries recorded for today',
-        emptyTodaySub: 'Tap Log Shift or Use Bank to add an entry.',
+        emptyTodaySub: 'Tap + Log Shift or Use Bank to add an entry.',
         upcomingTitle: 'Upcoming Duty List',
         upcomingSubtitle: 'Future manually scheduled dates & times',
         emptyUpcomingTitle: 'No upcoming duties scheduled',
         emptyUpcomingSub: 'Tap + Add Upcoming Duty to plan future shifts.',
         logsTitle: 'Logs & Claims Ledger',
-        logsSubtitle: 'Filterable duty bank, leave redemptions & same-month money claims',
+        logsSubtitle: 'Filterable duty bank, leave redemptions & ED same-month money claims',
         bankSummaryTitle: 'Hours Bank Summary',
         bankOpeningShort: 'Brought Fwd',
-        bankRecorded: 'Recorded',
+        bankRecorded: 'Claimable',
         bankLeaveUsed: 'Leave Used',
         bankMoneyClaimed: 'Money Claimed',
         bankAvailable: 'Available',
         bankOpeningMetaNone: 'No brought-forward hours set.',
         bankOpeningMetaSet: 'Brought forward: {hrs} hrs{asOf}{note}{elig}.',
-        bankMonthMoneyNoticePrefix: 'Same-month Money (RM) rule: {month} remaining pool is {hrs} hrs.',
+        bankMonthMoneyNoticePrefix: 'ED Money (RM) rule: {month} remaining pool is {hrs} hrs (max 8h/shift, same YYYY-MM).',
         searchPlaceholder: 'Search unit, shift pattern, or notes...',
         allUnits: 'All Units',
         allModes: 'All Entry Types',
@@ -890,17 +889,17 @@
         netPrefix: 'Net:',
         emptyHistory: 'No records match these filters.',
         guideTitle: 'Guide & Help',
-        guideSubtitle: 'How DutyBank tracks shifts, brought-forward balances, leave redemptions, and same-month money claims',
+        guideSubtitle: 'Quick start, Hours Bank rules, PDPA privacy & Cloud Sync',
         settingsTitle: 'Settings',
-        settingsSubtitle: 'Brought-forward balance, bank ratios, units, Cloud Sync & backup',
+        settingsSubtitle: 'Opening balance, TOIL ratio, Units, PF Presets, Cloud Sync & backup',
         openingTitle: 'Opening / Brought-Forward Hours Bank',
-        openingDesc: 'Insert hours already accumulated before you started using DutyBank. Added directly to your cross-month Available Hours Bank.',
+        openingDesc: 'Insert hours already accumulated before using DutyBank. Added directly to your cross-month Available Hours Bank.',
         lblOpeningHours: 'Brought-Forward Hours',
         lblOpeningAsOf: 'As-Of / Reference Date (Optional)',
         lblOpeningNote: 'Reference Note (Optional, PDPA-safe)',
         openingNotePlaceholder: 'e.g., Carry-over from department sheet',
         lblOpeningMoneyEligible: 'Eligible for Same-Month Money Pool',
-        openingMoneyEligibleDesc: 'Default OFF so legacy hours do not accidentally inflate a specific month\'s money claim unless explicitly enabled.',
+        openingMoneyEligibleDesc: "Default OFF so legacy hours do not inflate a specific month's ED money claim unless explicitly enabled.",
         btnSaveOpening: 'Save Brought-Forward Balance',
         generalTitle: 'Bank & Display Preferences',
         lblLanguage: 'Language',
@@ -909,10 +908,13 @@
         lblToilRatio: 'Leave Ratio (Hours = 1 Day)',
         lblHourlyRate: 'Money Claim Rate (RM / Hour)',
         btnSavePrefs: 'Save Preferences',
-        manageUnitsTitle: 'Manage Units / Wards / Counters',
-        manageUnitsDesc: 'Predefined Malaysian hospital units are built in. Add or remove custom units below.',
+        manageUnitsTitle: 'Manage Units',
+        manageUnitsDesc: 'Default units are Inpatient and ED. You can add new units or delete existing ones anytime. Money (RM) claims apply strictly to ED.',
+        newUnitSettingPlaceholder: 'e.g., OPD, Ward 4B',
+        btnAddUnit: '+ Add',
+        noUnitsMsg: 'No units configured.',
         managePfTitle: 'Manage PF Presets',
-        managePfDesc: 'Customize quick-select PF buttons (label, unit, start and end time) shown in the Log Shift modal.',
+        managePfDesc: 'Edit quick-select PF buttons (label, unit, start & end time) shown in the Log Shift modal.',
         btnAddPf: '+ Add PF',
         btnResetPf: 'Reset PF Defaults',
         lblPfQuickSelect: 'PF Quick-Select',
@@ -924,11 +926,8 @@
         toastPfReset: 'PF presets reset to defaults',
         toastPfInvalid: 'Please enter a PF label, start and end time',
         toastPfApplied: 'Applied {label}: {unit} ({start}–{end})',
-        newUnitSettingPlaceholder: 'e.g., Ward 4B, MOPD Counter 2',
-        btnAddUnit: '+ Add',
-        noCustomUnits: 'No custom units added yet.',
         cloudSyncTitle: 'Cloud Sync (Firebase + Google)',
-        cloudSyncDesc: 'Optional: Paste your firebaseConfig JSON/object to sync across devices with Google Sign-In. Leave blank for offline Local Mode.',
+        cloudSyncDesc: 'Optional: Paste your firebaseConfig JSON/object to sync across devices with Google Sign-In (saved under users/{uid}/dutylog/data). Leave blank for offline Local Mode.',
         btnSaveConfig: 'Save Firebase Config',
         btnClearConfig: 'Clear Config (Local Only)',
         btnGoogleSignIn: 'Sign in with Google',
@@ -954,8 +953,8 @@
         lblPH: 'Public Holiday',
         lblShiftPattern: 'Shift Pattern',
         lblUnit: 'Unit / Ward / Counter',
-        addNewUnitOpt: '+ Add new unit/ward...',
-        customUnitPlaceholder: 'Type new unit/ward name...',
+        addNewUnitOpt: '+ Add new unit...',
+        customUnitPlaceholder: 'Type new unit name...',
         lblStart: 'Check-In',
         lblEnd: 'Check-Out',
         lblSchedEnd: 'Sched. End',
@@ -968,7 +967,7 @@
         lblState: 'Record State',
         lblStatus: 'Status',
         lblNote: 'Notes / Ref (PDPA-safe)',
-        notePlaceholder: 'e.g., Split duty leg 1, Evening counter',
+        notePlaceholder: 'e.g., ED shift, roster ref #4',
         pdpaReminder: 'Reminder: Do not enter patient names, IC/NRIC, or MRN numbers.',
         btnCancel: 'Cancel',
         btnSave: 'Save Record',
@@ -986,14 +985,14 @@
         hrsUnit: 'hrs',
         daysWord: 'days',
         dayWord: 'day',
-        redeemModalTitle: 'Use Available Hours',
+        redeemModalTitle: 'Use Bank',
         redeemModalEditTitle: 'Edit Bank Redemption',
         redeemAvailableLabel: 'Available Hours Bank',
-        redeemMonthPoolLabel: 'Same-Month Money Pool ({month})',
+        redeemMonthPoolLabel: 'ED Money Pool ({month})',
         modeLeave: 'Claim as Leave (TOIL)',
         modeMoney: 'Claim as Money (RM)',
         lblClaimDate: 'Date',
-        sameMonthRuleHint: 'Money (RM) claims can only use hours earned in the exact same YYYY-MM month.',
+        sameMonthRuleHint: 'Money (RM) applies strictly to ED shifts (max 8.0 hrs/shift) within the exact same YYYY-MM month.',
         lblLeaveDuration: 'Leave Duration',
         durFullDay: 'Full Day',
         durHalfDay: 'Half Day',
@@ -1002,7 +1001,7 @@
         lblMoneyAmount: 'Amount (RM)',
         lblDeductedHours: 'Hours to deduct:',
         warnExceedsBalance: 'Note: This exceeds your available balance.',
-        warnExceedsMonthMoney: 'Blocked: Money (RM) claims cannot exceed hours earned in {month} ({avail} hrs available).',
+        warnExceedsMonthMoney: 'Blocked: ED Money (RM) claim exceeds {month} eligible pool ({avail} hrs available).',
         lblLeaveNote: 'Note / Ref (Optional, PDPA-safe)',
         redeemNotePlaceholder: 'e.g., Approved by Supervisor / Ref #12',
         btnSaveClaim: 'Save Claim',
@@ -1011,7 +1010,7 @@
         confirmClearTitle: 'Clear All Data?',
         confirmClearMsg: 'All records on this device will be permanently wiped.',
         confirmSampleTitle: 'Reset Demo Data?',
-        confirmSampleMsg: 'Replace current records with PDPA-safe Malaysian hospital sample data.',
+        confirmSampleMsg: 'Replace current records with PDPA-safe hospital sample data.',
         toastSaved: 'Record saved',
         toastOpeningSaved: 'Brought-forward balance saved',
         toastDeleted: 'Record deleted',
@@ -1019,9 +1018,9 @@
         toastSampleReset: 'Demo data restored',
         toastStatus: 'Status updated',
         toastPrefs: 'Preferences saved',
-        toastUnitAdded: 'New unit added',
-        toastUnitRemoved: 'Custom unit removed',
-        toastUnitEmpty: 'Please enter a unit/ward name',
+        toastUnitAdded: 'Unit added',
+        toastUnitRemoved: 'Unit deleted',
+        toastUnitEmpty: 'Please enter a unit name',
         toastUnitExists: 'This unit already exists',
         toastCsv: 'CSV exported',
         toastIcs: 'Calendar .ics downloaded',
@@ -1038,7 +1037,7 @@
         toastPopupBlocked: 'Popup blocked or closed. Please try again.',
         toastUnauthorizedDomain: 'Domain not authorized in Firebase Console.',
         toastInvalidHours: 'Please enter valid hours greater than 0',
-        toastMoneyMonthLimit: 'Money (RM) claims can only use hours earned in the same month ({month}).',
+        toastMoneyMonthLimit: 'Money (RM) claim exceeds eligible ED hours in {month}.',
         types: {
           'Weekday PM Shift': 'Weekday PM Shift (13:00–22:00)',
           'Weekday Split Day': 'Weekday Split Day (08:00–13:00)',
@@ -1064,45 +1063,46 @@
         badgeBf: 'B/H',
         themeTooltip: 'Tukar Mod Gelap / Cerah',
         exportCsv: 'Eksport CSV',
-        btnUseBank: 'Guna Bank (Cuti / RM)',
-        btnLogShift: 'Rekod Syif',
+        btnUseBank: 'Guna Bank',
+        btnLogShift: '+ Rekod Syif',
+        btnLogShiftShort: 'Rekod Syif',
         kpiAvailableTitle: 'Baki Bank Jam Tersedia',
         quickUseLeave: '+ Cuti',
         btnEditOpening: 'Tetap B/H',
-        kpiMonthMoneyTitle: 'Kolam Wang Bulan Ini',
-        sameMonthOnlySub: 'Bulan sama sahaja',
+        kpiMonthMoneyTitle: 'Kolam Wang Bulan Ini (RM)',
+        sameMonthOnlySub: 'ED sahaja · Maks 8j/syif',
         quickUseMoney: '+ RM',
-        kpiMonthMoneyRuleNote: 'Padanan ketat YYYY-MM (B/H dikecuali kecuali aktif)',
+        kpiMonthMoneyRuleNote: 'ED sahaja · maks 8j/syif · bulan YYYY-MM sama',
         kpiNextTitle: 'Tugas Akan Datang',
         noUpcomingShort: 'Tiada tugas dijadualkan',
         tapToSchedule: 'Tekan + Jadual Tugas untuk rancang',
         tapUpcomingHint: 'Lihat jadual akan datang & eksport .ics',
         quickPresetsTitle: 'Pratetap Syif Pantas',
         btnAddUpcoming: '+ Jadual Tugas',
-        presetPmShift: 'Hari Biasa 13:00–22:00 (9j)',
-        presetSplitDay: 'Hari Biasa 08:00–13:00 (5j)',
-        presetSplitOvernight: 'Semalaman 22:00–08:00 (10j)',
+        presetPmShift: 'Hari Biasa 13:00–22:00 (Log)',
+        presetSplitDay: 'Hari Biasa 08:00–13:00 (Log)',
+        presetSplitOvernight: 'Semalaman 22:00–08:00 (Log)',
         presetClaimLeave: 'Tuntut Cuti (TOIL)',
         presetClaimMoney: 'Tuntut Wang (RM)',
         todaysEntries: 'Rekod Hari Ini',
         addForToday: '+ Tambah hari ini',
         emptyTodayTitle: 'Tiada rekod untuk hari ini',
-        emptyTodaySub: 'Tekan Rekod Syif atau Guna Bank untuk tambah.',
+        emptyTodaySub: 'Tekan + Rekod Syif atau Guna Bank untuk tambah.',
         upcomingTitle: 'Senarai Tugas Akan Datang',
         upcomingSubtitle: 'Tarikh & masa yang dijadualkan secara manual',
         emptyUpcomingTitle: 'Tiada tugas akan datang',
         emptyUpcomingSub: 'Tekan + Jadual Tugas untuk rancang syif.',
         logsTitle: 'Lejar Log & Tuntutan',
-        logsSubtitle: 'Bank jam, penebusan cuti & tuntutan wang bulan sama',
+        logsSubtitle: 'Bank jam, penebusan cuti & tuntutan wang ED bulan sama',
         bankSummaryTitle: 'Ringkasan Bank Jam',
         bankOpeningShort: 'Bawaan (B/H)',
-        bankRecorded: 'Direkod',
+        bankRecorded: 'Boleh Tuntut',
         bankLeaveUsed: 'Cuti Diguna',
         bankMoneyClaimed: 'Wang Dituntut',
         bankAvailable: 'Tersedia',
         bankOpeningMetaNone: 'Tiada jam bawaan (B/H) ditetapkan.',
         bankOpeningMetaSet: 'Bawaan (B/H): {hrs} jam{asOf}{note}{elig}.',
-        bankMonthMoneyNoticePrefix: 'Aturan Wang (RM) bulan sama: baki {month} ialah {hrs} jam.',
+        bankMonthMoneyNoticePrefix: 'Aturan Wang (RM) ED: baki {month} ialah {hrs} jam (maks 8j/syif, YYYY-MM sama).',
         searchPlaceholder: 'Cari unit, corak syif, atau nota...',
         allUnits: 'Semua Unit',
         allModes: 'Semua Jenis Rekod',
@@ -1115,9 +1115,9 @@
         netPrefix: 'Bersih:',
         emptyHistory: 'Tiada rekod sepadan dengan penapis.',
         guideTitle: 'Panduan & Bantuan',
-        guideSubtitle: 'Cara DutyBank merekod syif, baki bawaan, cuti gantian & tuntutan wang bulan sama',
+        guideSubtitle: 'Mula pantas, aturan Bank Jam, privasi PDPA & Segerak Awan',
         settingsTitle: 'Tetapan',
-        settingsSubtitle: 'Baki bawaan, nisbah bank, unit, Segerak Awan & sandaran',
+        settingsSubtitle: 'Baki bawaan, nisbah TOIL, Unit, Pratetap PF, Segerak Awan & sandaran',
         openingTitle: 'Baki Awal / Jam Bawaan (B/H)',
         openingDesc: 'Masukkan jam yang sudah terkumpul sebelum menggunakan DutyBank. Ditambah terus ke Baki Bank Jam rentas bulan.',
         lblOpeningHours: 'Jam Bawaan (B/H)',
@@ -1125,7 +1125,7 @@
         lblOpeningNote: 'Nota Rujukan (Pilihan, Selamat PDPA)',
         openingNotePlaceholder: 'cth: Bawaan dari lembaran jabatan',
         lblOpeningMoneyEligible: 'Layak untuk Kolam Wang Bulan Sama',
-        openingMoneyEligibleDesc: 'Lalai TUTUP supaya jam lama tidak menaikkan tuntutan wang bulan tertentu secara tidak sengaja.',
+        openingMoneyEligibleDesc: 'Lalai TUTUP supaya jam lama tidak menaikkan tuntutan wang ED bulan tertentu secara tidak sengaja.',
         btnSaveOpening: 'Simpan Baki Bawaan',
         generalTitle: 'Pilihan Bank & Paparan',
         lblLanguage: 'Bahasa',
@@ -1134,10 +1134,13 @@
         lblToilRatio: 'Nisbah Cuti (Jam = 1 Hari)',
         lblHourlyRate: 'Kadar Tuntutan Wang (RM / Jam)',
         btnSavePrefs: 'Simpan Tetapan',
-        manageUnitsTitle: 'Urus Unit / Wad / Kaunter',
-        manageUnitsDesc: 'Unit hospital Malaysia sedia terbina. Tambah atau padam unit tersuai di bawah.',
+        manageUnitsTitle: 'Urus Unit',
+        manageUnitsDesc: 'Unit lalai ialah Inpatient dan ED. Anda boleh tambah unit baharu atau padam bila-bila masa. Tuntutan Wang (RM) khas untuk ED sahaja.',
+        newUnitSettingPlaceholder: 'cth: OPD, Wad 4B',
+        btnAddUnit: '+ Tambah',
+        noUnitsMsg: 'Tiada unit ditetapkan.',
         managePfTitle: 'Urus Pratetap PF',
-        managePfDesc: 'Sesuaikan butang pilih pantas PF (label, unit, masa mula & tamat) dalam borang Rekod Syif.',
+        managePfDesc: 'Sunting butang pilih pantas PF (label, unit, masa mula & tamat) dalam borang Rekod Syif.',
         btnAddPf: '+ Tambah PF',
         btnResetPf: 'Set Semula PF',
         lblPfQuickSelect: 'Pilih Pantas PF',
@@ -1149,11 +1152,8 @@
         toastPfReset: 'Pratetap PF ditetapkan semula',
         toastPfInvalid: 'Sila masukkan label PF, masa mula dan masa tamat',
         toastPfApplied: '{label} digunakan: {unit} ({start}–{end})',
-        newUnitSettingPlaceholder: 'cth: Wad 4B, Kaunter MOPD 2',
-        btnAddUnit: '+ Tambah',
-        noCustomUnits: 'Tiada unit tersuai ditambah lagi.',
         cloudSyncTitle: 'Segerak Awan (Firebase + Google)',
-        cloudSyncDesc: 'Pilihan: Tampal JSON/objek firebaseConfig untuk segerak guna Log Masuk Google. Biarkan kosong untuk Mod Tempatan.',
+        cloudSyncDesc: 'Pilihan: Tampal JSON/objek firebaseConfig untuk segerak guna Log Masuk Google (disimpan di users/{uid}/dutylog/data). Biarkan kosong untuk Mod Tempatan.',
         btnSaveConfig: 'Simpan Konfigurasi Firebase',
         btnClearConfig: 'Padam Konfigurasi (Tempatan)',
         btnGoogleSignIn: 'Log Masuk dengan Google',
@@ -1179,8 +1179,8 @@
         lblPH: 'Cuti Umum',
         lblShiftPattern: 'Corak Syif',
         lblUnit: 'Unit / Wad / Kaunter',
-        addNewUnitOpt: '+ Tambah unit/wad baharu...',
-        customUnitPlaceholder: 'Taip nama unit/wad baharu...',
+        addNewUnitOpt: '+ Tambah unit baharu...',
+        customUnitPlaceholder: 'Taip nama unit baharu...',
         lblStart: 'Daftar Masuk',
         lblEnd: 'Daftar Keluar',
         lblSchedEnd: 'Tamat Jadual',
@@ -1193,7 +1193,7 @@
         lblState: 'Keadaan Rekod',
         lblStatus: 'Status',
         lblNote: 'Nota / Rujukan (Selamat PDPA)',
-        notePlaceholder: 'cth: Bahagian syif 1, Kaunter petang',
+        notePlaceholder: 'cth: Syif ED, rujukan jadual #4',
         pdpaReminder: 'Peringatan: Jangan masukkan nama pesakit, No. IC/NRIC, atau MRN.',
         btnCancel: 'Batal',
         btnSave: 'Simpan Rekod',
@@ -1211,14 +1211,14 @@
         hrsUnit: 'jam',
         daysWord: 'hari',
         dayWord: 'hari',
-        redeemModalTitle: 'Guna Jam Tersedia',
+        redeemModalTitle: 'Guna Bank',
         redeemModalEditTitle: 'Sunting Penebusan Bank',
         redeemAvailableLabel: 'Baki Bank Jam Tersedia',
-        redeemMonthPoolLabel: 'Kolam Wang Bulan Sama ({month})',
+        redeemMonthPoolLabel: 'Kolam Wang ED ({month})',
         modeLeave: 'Tuntut Cuti (TOIL)',
         modeMoney: 'Tuntut Wang (RM)',
         lblClaimDate: 'Tarikh',
-        sameMonthRuleHint: 'Tuntutan Wang (RM) hanya boleh guna jam yang diperoleh dalam bulan YYYY-MM yang sama.',
+        sameMonthRuleHint: 'Wang (RM) hanya terpakai untuk syif ED (maks 8.0 jam/syif) dalam bulan YYYY-MM yang sama.',
         lblLeaveDuration: 'Tempoh Cuti',
         durFullDay: 'Sehari Penuh',
         durHalfDay: 'Separuh Hari',
@@ -1227,7 +1227,7 @@
         lblMoneyAmount: 'Jumlah (RM)',
         lblDeductedHours: 'Jam akan ditolak:',
         warnExceedsBalance: 'Nota: Ini melebihi baki bank jam tersedia anda.',
-        warnExceedsMonthMoney: 'Disekat: Tuntutan Wang (RM) tidak boleh melebihi jam {month} ({avail} jam tersedia).',
+        warnExceedsMonthMoney: 'Disekat: Tuntutan Wang (RM) ED melebihi kolam layak {month} ({avail} jam tersedia).',
         lblLeaveNote: 'Nota / Rujukan (Pilihan, Selamat PDPA)',
         redeemNotePlaceholder: 'cth: Diluluskan Penyelia / Ruj #12',
         btnSaveClaim: 'Simpan Tuntutan',
@@ -1236,7 +1236,7 @@
         confirmClearTitle: 'Padam Semua Data?',
         confirmClearMsg: 'Semua rekod pada peranti ini akan dipadam secara kekal.',
         confirmSampleTitle: 'Set Semula Data Contoh?',
-        confirmSampleMsg: 'Gantikan rekod semasa dengan data contoh hospital Malaysia (selamat PDPA).',
+        confirmSampleMsg: 'Gantikan rekod semasa dengan data contoh hospital (selamat PDPA).',
         toastSaved: 'Rekod disimpan',
         toastOpeningSaved: 'Baki bawaan disimpan',
         toastDeleted: 'Rekod dipadam',
@@ -1244,9 +1244,9 @@
         toastSampleReset: 'Data contoh dipulihkan',
         toastStatus: 'Status dikemas kini',
         toastPrefs: 'Tetapan disimpan',
-        toastUnitAdded: 'Unit baharu ditambah',
-        toastUnitRemoved: 'Unit tersuai dipadam',
-        toastUnitEmpty: 'Sila masukkan nama unit/wad',
+        toastUnitAdded: 'Unit ditambah',
+        toastUnitRemoved: 'Unit dipadam',
+        toastUnitEmpty: 'Sila masukkan nama unit',
         toastUnitExists: 'Unit ini sudah wujud',
         toastCsv: 'CSV berjaya dieksport',
         toastIcs: 'Fail kalendar .ics dimuat turun',
@@ -1263,7 +1263,7 @@
         toastPopupBlocked: 'Pop-up disekat atau ditutup. Cuba lagi.',
         toastUnauthorizedDomain: 'Domain belum dibenarkan dalam Firebase Console.',
         toastInvalidHours: 'Sila masukkan jumlah jam yang sah (> 0)',
-        toastMoneyMonthLimit: 'Tuntutan Wang (RM) hanya boleh guna jam yang diperoleh dalam bulan yang sama ({month}).',
+        toastMoneyMonthLimit: 'Tuntutan Wang (RM) melebihi jam layak ED untuk bulan {month}.',
         types: {
           'Weekday PM Shift': 'Syif Petang Hari Biasa (13:00–22:00)',
           'Weekday Split Day': 'Syif Berpecah Siang (08:00–13:00)',
@@ -1297,10 +1297,10 @@
     }
 
     function getAllUnits() {
-      return [...new Set([...PREDEFINED_UNITS, ...(Array.isArray(state.customUnits) ? state.customUnits : [])])];
+      return Array.isArray(state.units) && state.units.length > 0 ? state.units : [...DEFAULT_UNITS];
     }
 
-    // ==================== HELPERS & MATH ====================
+    // ==================== HELPERS & BUSINESS RULES ====================
     function escapeHTML(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1364,8 +1364,9 @@
     }
 
     /**
-     * Auto-detects Scenario 1 (weekday 13:00–22:00) and
-     * Scenario 2 (weekday 08:00–13:00 split morning OR 22:00–08:00 overnight continuation).
+     * Rule 1: Scenario 1 (weekday Mon–Fri 13:00–22:00) and
+     * Scenario 2 (weekday Mon–Fri split 08:00–13:00 or overnight 22:00–08:00)
+     * auto-detect as non-claimable 0.0 hrs (Log Only).
      */
     function isNonClaimableScenario(entry) {
       if (!entry || getEntryKind(entry) !== 'shift') return false;
@@ -1401,37 +1402,25 @@
         if (d.state !== 'Completed') return;
         const kind = getEntryKind(d);
         const hrs = getClaimableHours(d);
-        if (kind === 'shift') {
-          recorded += hrs;
-        } else if (kind === 'leave_claim') {
-          leaveUsed += hrs;
-        } else if (kind === 'money_claim') {
+        if (kind === 'shift') recorded += hrs;
+        else if (kind === 'leave_claim') leaveUsed += hrs;
+        else if (kind === 'money_claim') {
           moneyUsedHours += hrs;
           moneyAmount += Number(d.amountRM) || 0;
         }
       });
 
       const available = opening + recorded - leaveUsed - moneyUsedHours;
-      const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
       const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
-      return {
-        opening,
-        recorded,
-        leaveUsed,
-        moneyUsedHours,
-        moneyAmount,
-        available,
-        days: available / ratio,
-        ratio,
-        rate
-      };
+      return { opening, recorded, leaveUsed, moneyUsedHours, moneyAmount, available, days: available / ratio, ratio, rate };
     }
 
     /**
-     * Same-Month Money (RM) Pool:
-     * Computes completed shift hours earned in `ym` (YYYY-MM) minus money_claim hours
-     * redeemed in that exact same `ym`. Optionally includes brought-forward hours ONLY if
-     * `openingBalance.moneyEligible` is explicitly enabled.
+     * Rule 3: Money (RM) claims are restricted strictly to:
+     * - Unit === 'ED'
+     * - Max 8.0 hrs per shift (Math.min(netHours, 8))
+     * - Exact same YYYY-MM month
      */
     function getMonthMoneyPool(ym, excludeId = null) {
       if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return 0;
@@ -1442,11 +1431,20 @@
         if (d.state !== 'Completed') return;
         if (!String(d.date || '').startsWith(ym)) return;
         const kind = getEntryKind(d);
-        const hrs = getClaimableHours(d);
-        if (kind === 'shift') earned += hrs;
-        else if (kind === 'money_claim') claimedMoney += hrs;
+        if (kind === 'shift') {
+          if (String(d.unit || '').trim().toUpperCase() !== 'ED') return;
+          const hrs = getClaimableHours(d);
+          if (hrs > 0) earned += Math.min(hrs, 8);
+        } else if (kind === 'money_claim') {
+          claimedMoney += getEntryHours(d);
+        }
       });
       return Math.max(0, Math.round((earned - claimedMoney) * 100) / 100);
+    }
+
+    function isValidPfPreset(p) {
+      return p && typeof p.id === 'string' && typeof p.label === 'string' && p.label.trim() !== ''
+        && typeof p.unit === 'string' && typeof p.start === 'string' && typeof p.end === 'string';
     }
 
     // ==================== STORAGE & SEED ====================
@@ -1462,7 +1460,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.duties)) {
             state.duties = parsed.duties;
-            state.customUnits = Array.isArray(parsed.customUnits) ? parsed.customUnits : [];
+            state.units = Array.isArray(parsed.units) && parsed.units.length > 0 ? parsed.units : [...DEFAULT_UNITS];
             state.pfPresets = Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0
               ? parsed.pfPresets.filter(isValidPfPreset)
               : cloneDefaultPfPresets();
@@ -1486,99 +1484,55 @@
     }
 
     function seedSampleData() {
+      state.units = [...DEFAULT_UNITS];
+      state.pfPresets = cloneDefaultPfPresets();
       state.openingBalance = {
-        hours: 12,
+        hours: 9,
         asOfDate: addDaysISO(TODAY_STR, -30),
-        note: 'Prior department bank',
+        note: 'Prior department balance',
         moneyEligible: false
       };
       state.duties = [
         {
-          id: 'sample-pm',
+          id: 'sample-ed-weekend',
           kind: 'shift',
           date: TODAY_STR,
           isPH: false,
+          type: 'Weekend / PH Duty',
+          unit: 'ED',
+          schedEnd: '15:00',
+          start: '07:00',
+          end: '15:00',
+          breakMins: 0,
+          claimable: true,
+          state: 'Completed',
+          claimStatus: 'Approved',
+          note: 'PF1 — ED weekend shift (8h eligible for RM or Leave)'
+        },
+        {
+          id: 'sample-pm-log',
+          kind: 'shift',
+          date: addDaysISO(TODAY_STR, -2),
+          isPH: false,
           type: 'Weekday PM Shift',
-          unit: 'Outpatient Pharmacy (OPD)',
+          unit: 'Inpatient',
           schedEnd: '22:00',
           start: '13:00',
           end: '22:00',
           breakMins: 0,
-          claimable: !isNonClaimableScenario({ kind: 'shift', date: TODAY_STR, start: '13:00', end: '22:00' }),
+          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '13:00', end: '22:00' }),
           state: 'Completed',
           claimStatus: 'Approved',
-          note: 'Scenario 1 — Weekday evening counter shift'
-        },
-        {
-          id: 'sample-split-1',
-          kind: 'shift',
-          date: addDaysISO(TODAY_STR, -2),
-          isPH: false,
-          type: 'Weekday Split Day',
-          unit: 'Medical Ward 4B',
-          schedEnd: '13:00',
-          start: '08:00',
-          end: '13:00',
-          breakMins: 0,
-          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '08:00', end: '13:00' }),
-          state: 'Completed',
-          claimStatus: 'Approved',
-          note: 'Scenario 2a — Split duty leg 1'
-        },
-        {
-          id: 'sample-split-2',
-          kind: 'shift',
-          date: addDaysISO(TODAY_STR, -2),
-          isPH: false,
-          type: 'Overnight Call',
-          unit: 'Emergency & Trauma (ED)',
-          schedEnd: '08:00',
-          start: '22:00',
-          end: '08:00',
-          breakMins: 0,
-          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, -2), start: '22:00', end: '08:00' }),
-          state: 'Completed',
-          claimStatus: 'Submitted',
-          note: 'Scenario 2b — Split duty leg 2 (overnight)'
-        },
-        {
-          id: 'sample-split-1',
-          kind: 'shift',
-          date: addDaysISO(TODAY_STR, -2),
-          isPH: false,
-          type: 'Weekday Split Day',
-          unit: 'Medical Ward 4B',
-          schedEnd: '13:00',
-          start: '08:00',
-          end: '13:00',
-          breakMins: 0,
-          state: 'Completed',
-          claimStatus: 'Approved',
-          note: 'Split duty leg 1'
-        },
-        {
-          id: 'sample-split-2',
-          kind: 'shift',
-          date: addDaysISO(TODAY_STR, -2),
-          isPH: false,
-          type: 'Overnight Call',
-          unit: 'Emergency & Trauma (ED)',
-          schedEnd: '08:00',
-          start: '22:00',
-          end: '08:00',
-          breakMins: 0,
-          state: 'Completed',
-          claimStatus: 'Submitted',
-          note: 'Split duty leg 2 (overnight)'
+          note: 'Scenario 1 — Weekday PM (Log only if weekday)'
         },
         {
           id: 'sample-leave',
           kind: 'leave_claim',
           date: addDaysISO(TODAY_STR, -5),
-          hours: 4,
+          hours: 4.5,
           state: 'Completed',
           claimStatus: 'Approved',
-          note: 'Half-day replacement leave'
+          note: 'Half-day replacement leave (4.5h)'
         },
         {
           id: 'sample-upcoming',
@@ -1586,11 +1540,12 @@
           date: addDaysISO(TODAY_STR, 1),
           isPH: false,
           type: 'Overnight Call',
-          unit: 'ICU / CCU',
+          unit: 'ED',
           schedEnd: '08:00',
           start: '22:00',
           end: '08:00',
           breakMins: 0,
+          claimable: !isNonClaimableScenario({ kind: 'shift', date: addDaysISO(TODAY_STR, 1), start: '22:00', end: '08:00' }),
           state: 'Scheduled',
           claimStatus: 'Draft',
           note: 'Scheduled overnight duty'
@@ -1719,7 +1674,7 @@
         const ref = fsMod.doc(fb.db, 'users', fb.user.uid, 'dutylog', 'data');
         await fsMod.setDoc(ref, {
           duties: state.duties,
-          customUnits: state.customUnits,
+          units: state.units,
           pfPresets: state.pfPresets,
           openingBalance: state.openingBalance,
           settings: state.settings,
@@ -1739,10 +1694,8 @@
           const data = snap.data();
           if (Array.isArray(data.duties)) {
             state.duties = data.duties;
-            state.customUnits = Array.isArray(data.customUnits) ? data.customUnits : state.customUnits;
-            if (Array.isArray(data.pfPresets)) {
-              state.pfPresets = data.pfPresets.filter(isValidPfPreset);
-            }
+            if (Array.isArray(data.units) && data.units.length > 0) state.units = data.units;
+            if (Array.isArray(data.pfPresets) && data.pfPresets.length > 0) state.pfPresets = data.pfPresets.filter(isValidPfPreset);
             state.openingBalance = { ...state.openingBalance, ...(data.openingBalance || {}) };
             state.settings = { ...state.settings, ...(data.settings || {}) };
             saveLocalOnly();
@@ -1814,8 +1767,7 @@
       document.getElementById('themeToggle').title = t('themeTooltip');
       document.getElementById('filterSearch').placeholder = t('searchPlaceholder');
       document.getElementById('newUnitSettingInput').placeholder = t('newUnitSettingPlaceholder');
-      const newPfLabel = document.getElementById('newPfLabel');
-      if (newPfLabel) newPfLabel.placeholder = t('pfLabelPlaceholder');
+      document.getElementById('newPfLabel').placeholder = t('pfLabelPlaceholder');
       document.getElementById('settingOpeningNote').placeholder = t('openingNotePlaceholder');
       document.getElementById('modalOpeningNote').placeholder = t('openingNotePlaceholder');
       document.getElementById('dutyUnitCustom').placeholder = t('customUnitPlaceholder');
@@ -1854,12 +1806,94 @@
 
       const mType = document.getElementById('dutyType').value;
       const mUnit = document.getElementById('dutyUnitSelect').value;
-    // ==================== PF PRESETS (EDITABLE IN SETTINGS) ====================
-    function isValidPfPreset(p) {
-      return p && typeof p.id === 'string' && typeof p.label === 'string' && p.label.trim() !== ''
-        && typeof p.unit === 'string' && typeof p.start === 'string' && typeof p.end === 'string';
+      const mState = document.getElementById('dutyState').value;
+      const mStatus = document.getElementById('dutyClaimStatus').value;
+      const rStatus = document.getElementById('redeemStatus').value;
+
+      document.getElementById('dutyType').innerHTML = SHIFT_TYPES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('types', v))}</option>`).join('');
+      if (mType) document.getElementById('dutyType').value = mType;
+
+      document.getElementById('dutyUnitSelect').innerHTML =
+        units.map(u => `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join('') +
+        `<option value="${ADD_NEW_UNIT_VAL}">${escapeHTML(t('addNewUnitOpt'))}</option>`;
+      if (mUnit && (units.includes(mUnit) || mUnit === ADD_NEW_UNIT_VAL)) document.getElementById('dutyUnitSelect').value = mUnit;
+
+      document.getElementById('dutyState').innerHTML = RECORD_STATES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('states', v))}</option>`).join('');
+      if (mState) document.getElementById('dutyState').value = mState;
+
+      const statusHtml = CLAIM_STATUSES.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(tMap('statuses', v))}</option>`).join('');
+      document.getElementById('dutyClaimStatus').innerHTML = statusHtml;
+      document.getElementById('redeemStatus').innerHTML = statusHtml;
+      if (mStatus) document.getElementById('dutyClaimStatus').value = mStatus;
+      if (rStatus) document.getElementById('redeemStatus').value = rStatus;
     }
 
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', !!dark);
+    }
+
+    function toggleTheme() {
+      state.settings.darkMode = !state.settings.darkMode;
+      applyTheme(state.settings.darkMode);
+      saveData();
+    }
+
+    // ==================== UNITS MANAGEMENT (ADD & DELETE) ====================
+    function onUnitSelectChange() {
+      const sel = document.getElementById('dutyUnitSelect');
+      const customInput = document.getElementById('dutyUnitCustom');
+      if (sel.value === ADD_NEW_UNIT_VAL) {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+      }
+    }
+
+    function addUnitFromSettings() {
+      const input = document.getElementById('newUnitSettingInput');
+      const name = input.value.trim();
+      if (!name) { showToast(t('toastUnitEmpty')); return; }
+      if (getAllUnits().some(u => u.toLowerCase() === name.toLowerCase())) {
+        showToast(t('toastUnitExists'));
+        return;
+      }
+      state.units.push(name);
+      input.value = '';
+      saveData();
+      populateSelectOptions();
+      renderUnitsList();
+      renderPfPresetsSettings();
+      showToast(t('toastUnitAdded'));
+    }
+
+    function deleteUnit(name) {
+      state.units = getAllUnits().filter(u => u !== name);
+      saveData();
+      populateSelectOptions();
+      renderUnitsList();
+      renderPfPresetsSettings();
+      showToast(t('toastUnitRemoved'));
+    }
+
+    function renderUnitsList() {
+      const container = document.getElementById('unitsListContainer');
+      const units = getAllUnits();
+      if (units.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">${escapeHTML(t('noUnitsMsg'))}</p>`;
+        return;
+      }
+      container.innerHTML = units.map(u => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200/70 dark:border-teal-800/60">
+          ${escapeHTML(u)}
+          <button type="button" onclick="deleteUnit('${escapeHTML(u).replace(/'/g, "\\'")}')" class="text-teal-600 hover:text-rose-600 font-bold leading-none" aria-label="Delete">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    // ==================== PF PRESETS (EDITABLE IN SETTINGS) ====================
     function renderPfPresetsSettings() {
       const container = document.getElementById('pfPresetsList');
       const newUnitSel = document.getElementById('newPfUnit');
@@ -1912,7 +1946,7 @@
       const p = (state.pfPresets || []).find(x => x.id === id);
       if (!p) return;
       if (!getAllUnits().includes(p.unit) && p.unit) {
-        state.customUnits.push(p.unit);
+        state.units.push(p.unit);
         populateSelectOptions();
       }
       document.getElementById('dutyUnitSelect').value = p.unit;
@@ -1932,10 +1966,7 @@
       const unit = document.getElementById(`pf-unit-${id}`)?.value || 'ED';
       const start = document.getElementById(`pf-start-${id}`)?.value || '';
       const end = document.getElementById(`pf-end-${id}`)?.value || '';
-      if (!label || !start || !end) {
-        showToast(t('toastPfInvalid'));
-        return;
-      }
+      if (!label || !start || !end) { showToast(t('toastPfInvalid')); return; }
       p.label = label;
       p.unit = unit;
       p.start = start;
@@ -1950,10 +1981,7 @@
       const unit = document.getElementById('newPfUnit').value || 'ED';
       const start = document.getElementById('newPfStart').value || '';
       const end = document.getElementById('newPfEnd').value || '';
-      if (!label || !start || !end) {
-        showToast(t('toastPfInvalid'));
-        return;
-      }
+      if (!label || !start || !end) { showToast(t('toastPfInvalid')); return; }
       state.pfPresets.push({ id: 'pf-' + Date.now(), label, unit, start, end });
       document.getElementById('newPfLabel').value = '';
       saveData();
@@ -1978,12 +2006,52 @@
       showToast(t('toastPfReset'));
     }
 
+    // ==================== OPENING / BROUGHT-FORWARD BALANCE ====================
+    function openOpeningModal() {
+      const ob = state.openingBalance || {};
+      document.getElementById('modalOpeningHours').value = ob.hours ?? 0;
+      document.getElementById('modalOpeningAsOf').value = ob.asOfDate || '';
+      document.getElementById('modalOpeningNote').value = ob.note || '';
+      document.getElementById('modalOpeningMoneyEligible').checked = !!ob.moneyEligible;
+      document.getElementById('openingModal').classList.remove('hidden');
+    }
+
+    function closeOpeningModal() {
+      document.getElementById('openingModal').classList.add('hidden');
+    }
+
+    function saveOpeningBalanceFromModal(e) {
+      e.preventDefault();
+      state.openingBalance = {
+        hours: Math.max(0, parseFloat(document.getElementById('modalOpeningHours').value) || 0),
+        asOfDate: document.getElementById('modalOpeningAsOf').value || '',
+        note: document.getElementById('modalOpeningNote').value.trim(),
+        moneyEligible: document.getElementById('modalOpeningMoneyEligible').checked
+      };
+      saveData();
+      closeOpeningModal();
+      renderAll();
+      showToast(t('toastOpeningSaved'));
+    }
+
+    function saveOpeningBalanceFromSettings() {
+      state.openingBalance = {
+        hours: Math.max(0, parseFloat(document.getElementById('settingOpeningHours').value) || 0),
+        asOfDate: document.getElementById('settingOpeningAsOf').value || '',
+        note: document.getElementById('settingOpeningNote').value.trim(),
+        moneyEligible: document.getElementById('settingOpeningMoneyEligible').checked
+      };
+      saveData();
+      renderAll();
+      showToast(t('toastOpeningSaved'));
+    }
+
     // ==================== RENDERING ====================
     function renderAll() {
       renderDashboard();
       renderUpcoming();
       renderHistory();
-      renderCustomUnitsList();
+      renderUnitsList();
       renderPfPresetsSettings();
       renderModalPfButtons();
       loadSettingsForm();
@@ -2011,8 +2079,8 @@
     function renderDashboard() {
       const bank = getBankStats();
       document.getElementById('kpiAvailableHours').innerHTML = `${bank.available.toFixed(1)} <span class="text-sm font-semibold text-slate-400">${escapeHTML(t('hrsUnit'))}</span>`;
-      document.getElementById('kpiAvailableSub').textContent = `${bank.days.toFixed(2)} ${t('daysWord')}`;
-      document.getElementById('kpiOpeningBreakdown').textContent = `${t('bankOpeningShort')}: ${bank.opening.toFixed(1)}h`;
+      document.getElementById('kpiAvailableSub').textContent = `${bank.days.toFixed(2)} ${t('daysWord')} (${bank.ratio}h/d)`;
+      document.getElementById('kpiOpeningBreakdown').textContent = `${t('badgeBf')}: ${bank.opening.toFixed(1)}h`;
 
       const curMonth = TODAY_STR.slice(0, 7);
       const monthMoneyPool = getMonthMoneyPool(curMonth);
@@ -2020,10 +2088,9 @@
       document.getElementById('kpiMonthMoneySub').textContent = bank.rate > 0
         ? `${curMonth} · RM ${(monthMoneyPool * bank.rate).toFixed(0)}`
         : `${curMonth} · ${t('sameMonthOnlySub')}`;
-      document.getElementById('kpiMonthMoneyRuleNote').textContent = t('kpiMonthMoneyRuleNote');
 
       const upcoming = state.duties
-        .filter(d => d.state === 'Scheduled' && d.date >= TODAY_STR)
+        .filter(d => getEntryKind(d) === 'shift' && d.state === 'Scheduled' && d.date >= TODAY_STR)
         .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
       if (upcoming.length > 0) {
         const next = upcoming[0];
@@ -2065,6 +2132,7 @@
       const tomorrowISO = addDaysISO(TODAY_STR, 1);
       container.innerHTML = upcoming.map(d => {
         const hrs = getEntryHours(d);
+        const isClaimable = isEntryClaimable(d);
         const badges = [];
         if (d.date === TODAY_STR) {
           const isNight = Number((d.start || '00:00').split(':')[0]) >= 18;
@@ -2073,6 +2141,7 @@
           badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">${escapeHTML(t('badgeTomorrow'))}</span>`);
         }
         if (d.isPH) badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${escapeHTML(t('badgePH'))}</span>`);
+        if (!isClaimable) badges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">${escapeHTML(t('badgeLogOnly'))}</span>`);
 
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
@@ -2088,7 +2157,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-sm font-extrabold text-teal-600 dark:text-teal-400">${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
+                <p class="text-sm font-extrabold ${isClaimable ? 'text-teal-600 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}">${hrs.toFixed(1)} ${escapeHTML(t('hrsUnit'))}</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(d.start)}–${escapeHTML(d.end)}</p>
               </div>
             </div>
@@ -2141,7 +2210,7 @@
         .filter(d => !uFilter || d.unit === uFilter)
         .filter(d => !modeFilter || getEntryKind(d) === modeFilter)
         .filter(d => !sFilter || d.claimStatus === sFilter)
-        .filter(d => !q || (d.unit + ' ' + d.type + ' ' + tMap('types', d.type) + ' ' + (d.note || '')).toLowerCase().includes(q))
+        .filter(d => !q || ((d.unit || '') + ' ' + (d.type || '') + ' ' + tMap('types', d.type || '') + ' ' + (d.note || '')).toLowerCase().includes(q))
         .sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
 
       const netHrs = filtered.reduce((sum, d) => {
@@ -2200,6 +2269,8 @@
               </div>
             </div>
           </div>`;
+      }
+
       const isClaimable = isEntryClaimable(d);
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
@@ -2241,49 +2312,59 @@
 
       const sections = isBM ? [
         {
-          title: '1. Corak Syif Hospital',
+          title: '1. Mula Pantas & Pratetap PF',
           color: 'text-teal-600 dark:text-teal-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Syif Petang Hari Biasa:</strong> Daftar masuk 13:00, daftar keluar 22:00 (9.0 jam).</li>
-            <li><strong>Syif Berpecah &amp; Panggilan Semalaman:</strong> Rekod 08:00–13:00 (5.0 jam) dan 22:00–08:00 keesokan hari (10.0 jam) sebagai dua rekod berasingan.</li>
+            <li>Tekan <strong>+ Rekod Syif</strong> untuk mencatat syif baharu. Guna butang <strong>PF1–PF6</strong> untuk isi automatik unit <strong>ED</strong> dan masa syif (boleh disunting di <em>Tetapan</em>).</li>
+            <li>Hari bekerja (Isnin–Jumaat) <strong>Senario 1 (13:00–22:00)</strong> dan <strong>Senario 2 (08:00–13:00 / 22:00–08:00)</strong> dikesan automatik sebagai <strong>0.0 jam (Rekod sahaja)</strong>.</li>
           </ul>`
         },
         {
-          title: '2. Baki Bawaan (B/H), Cuti & Wang (RM)',
+          title: '2. Bank Jam, Cuti (9j = 1 Hari) & Wang (RM) ED',
           color: 'text-purple-600 dark:text-purple-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Baki Awal / Bawaan (B/H):</strong> Masukkan jam sedia ada di <em>Tetapan</em> atau butang <em>Tetap B/H</em>. Ditambah terus ke Baki Bank Jam rentas bulan.</li>
-            <li><strong>Cuti Gantian (TOIL):</strong> Boleh guna baki bank jam merentas bulan.</li>
-            <li><strong>Tuntutan Wang (RM):</strong> Hanya boleh menuntut jam yang diperoleh dalam <strong>bulan YYYY-MM yang sama</strong> (B/H dikecuali kecuali diaktifkan).</li>
+            <li><strong>Cuti Gantian (TOIL):</strong> Menolak dari bank jam rentas bulan. Lalai: <strong>9.0 jam = 1 hari</strong> (Separuh hari = <strong>4.5 jam</strong>).</li>
+            <li><strong>Tuntutan Wang (RM):</strong> Khas untuk syif di unit <strong>ED sahaja</strong>, dihadkan kepada <strong>maksimum 8.0 jam/syif</strong>, dan mesti dituntut dalam <strong>bulan YYYY-MM yang sama</strong>.</li>
+            <li><strong>Jam Bawaan (B/H):</strong> Tambah jam sedia ada sebelum guna aplikasi ini melalui <em>Tetap B/H</em> atau <em>Tetapan</em>.</li>
           </ul>`
         },
         {
-          title: '3. Privasi PDPA & Segerak Awan',
+          title: '3. Tips Privasi PDPA',
+          color: 'text-amber-600 dark:text-amber-400',
+          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Jangan masukkan nama pesakit, No. IC/NRIC, atau MRN. Gunakan rujukan generik seperti <em>Jadual ED #4</em> atau <em>Diluluskan Penyelia</em>.</p>`
+        },
+        {
+          title: '4. Sandaran, Eksport & Segerak Awan',
           color: 'text-indigo-600 dark:text-indigo-400',
-          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Jangan masukkan nama pesakit, No. IC/NRIC, atau MRN. Data disimpan dalam <em>Mod Tempatan</em> secara lalai; pilihan Firebase + Google tersedia di <em>Tetapan</em>.</p>`
+          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Berfungsi 100% luar talian dalam <strong>Mod Tempatan</strong> (localStorage). Eksport <strong>CSV</strong> untuk tuntutan, <strong>.ics</strong> untuk kalendar, atau <strong>JSON</strong> untuk sandaran. Pilihan <strong>Firebase + Log Masuk Google</strong> tersedia di <em>Tetapan</em>.</p>`
         }
       ] : [
         {
-          title: '1. Hospital Shift Scenarios',
+          title: '1. Quick Start & PF Presets',
           color: 'text-teal-600 dark:text-teal-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Weekday PM Shift:</strong> Check-in 13:00, check-out 22:00 (9.0 hrs).</li>
-            <li><strong>Weekday Split &amp; Overnight Call:</strong> Log 08:00–13:00 (5.0 hrs) and 22:00–08:00 next day (10.0 hrs) as two separate entries so overnight math stays exact.</li>
+            <li>Tap <strong>+ Log Shift</strong> to record duties. Use <strong>PF1–PF6</strong> quick-select buttons to auto-populate <strong>ED</strong> and shift times (customizable in <em>Settings</em>).</li>
+            <li>Weekday (Mon–Fri) <strong>Scenario 1 (13:00–22:00)</strong> and <strong>Scenario 2 (08:00–13:00 / 22:00–08:00)</strong> auto-detect as <strong>0.0 hrs (Log Only)</strong>, with a manual override toggle inside the modal.</li>
           </ul>`
         },
         {
-          title: '2. Brought-Forward (B/F), Leave & Money (RM)',
+          title: '2. Hours Bank, Leave (9h = 1 Day) & ED Money (RM)',
           color: 'text-purple-600 dark:text-purple-400',
           body: `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
-            <li><strong>Opening / Brought-Forward (B/F):</strong> Enter existing hours in <em>Settings</em> or via <em>Set B/F</em>. Added directly to your cross-month Available Hours Bank.</li>
-            <li><strong>Leave (TOIL):</strong> Can draw from your cross-month available hours bank.</li>
-            <li><strong>Money (RM) Claims:</strong> Strictly limited to hours earned in the <strong>exact same YYYY-MM month</strong> (B/F excluded unless explicitly enabled).</li>
+            <li><strong>Leave (TOIL):</strong> Draws from your cross-month Available Hours Bank. Default: <strong>9.0 hrs = 1 Full Day</strong> (Half Day = <strong>4.5 hrs</strong>).</li>
+            <li><strong>Money (RM) Claims:</strong> Restricted strictly to <strong>ED</strong> shifts, capped at <strong>8.0 hrs max per shift</strong>, and enforced within the exact same <strong>YYYY-MM</strong> month.</li>
+            <li><strong>Brought-Forward (B/F):</strong> Insert pre-existing hours via <em>Set B/F</em> or <em>Settings</em>.</li>
           </ul>`
         },
         {
-          title: '3. PDPA Privacy & Cloud Sync',
+          title: '3. PDPA-Safe Record Tips',
+          color: 'text-amber-600 dark:text-amber-400',
+          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Never store patient names, IC/NRIC numbers, or MRN identifiers. Use generic notes such as <em>ED roster #4</em> or <em>Supervisor approved</em>.</p>`
+        },
+        {
+          title: '4. Backup, Exports & Optional Cloud Sync',
           color: 'text-indigo-600 dark:text-indigo-400',
-          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Avoid patient names, IC/NRIC, or MRN numbers. Runs offline in <em>Local Mode</em> by default; optional Firebase + Google Sign-In is in <em>Settings</em>.</p>`
+          body: `<p class="text-xs text-slate-600 dark:text-slate-300">Works 100% offline in <strong>Local Mode</strong> (localStorage). Export <strong>CSV</strong> (RFC-4180), <strong>.ics</strong> calendar invites, or <strong>JSON</strong> backups. Optional <strong>Firebase + Google Sign-In</strong> sync is configurable in <em>Settings</em>.</p>`
         }
       ];
 
@@ -2340,10 +2421,10 @@
         document.getElementById('dutyPH').checked = !!d.isPH;
         document.getElementById('dutyType').value = d.type || 'Weekday PM Shift';
         if (!getAllUnits().includes(d.unit) && d.unit) {
-          state.customUnits.push(d.unit);
+          state.units.push(d.unit);
           populateSelectOptions();
         }
-        document.getElementById('dutyUnitSelect').value = d.unit || PREDEFINED_UNITS[0];
+        document.getElementById('dutyUnitSelect').value = d.unit || getAllUnits()[0] || 'ED';
         document.getElementById('dutyStart').value = d.start || '13:00';
         document.getElementById('dutyEnd').value = d.end || '22:00';
         document.getElementById('dutySchedEnd').value = d.schedEnd || '';
@@ -2357,7 +2438,7 @@
         document.getElementById('modalTitle').textContent = defaultScheduled ? t('modalScheduleShift') : t('modalLogShift');
         document.getElementById('dutyDate').value = defaultScheduled ? addDaysISO(TODAY_STR, 1) : TODAY_STR;
         document.getElementById('dutyType').value = 'Weekday PM Shift';
-        document.getElementById('dutyUnitSelect').value = PREDEFINED_UNITS[0];
+        document.getElementById('dutyUnitSelect').value = getAllUnits().includes('ED') ? 'ED' : (getAllUnits()[0] || 'ED');
         document.getElementById('dutyStart').value = '13:00';
         document.getElementById('dutyEnd').value = '22:00';
         document.getElementById('dutyBreak').value = '0';
@@ -2368,6 +2449,11 @@
 
       updateModalPreview();
       document.getElementById('dutyModal').classList.remove('hidden');
+    }
+
+    function onDutyDateOrTimeChange() {
+      syncScenarioClaimableDefault();
+      updateModalPreview();
     }
 
     function syncScenarioClaimableDefault() {
@@ -2447,7 +2533,7 @@
         const customName = document.getElementById('dutyUnitCustom').value.trim();
         if (!customName) { showToast(t('toastUnitEmpty')); return; }
         if (!getAllUnits().some(u => u.toLowerCase() === customName.toLowerCase())) {
-          state.customUnits.push(customName);
+          state.units.push(customName);
         }
         unitVal = customName;
       }
@@ -2488,7 +2574,7 @@
       confirmDeleteDuty(id);
     }
 
-    // ==================== USE BANK MODAL (LEAVE OR SAME-MONTH MONEY) ====================
+    // ==================== USE BANK MODAL (MINIMAL: LEAVE / TOIL OR ED SAME-MONTH MONEY / RM) ====================
     let redeemMode = 'leave';
     let redeemDurationMode = 'full';
 
@@ -2499,7 +2585,7 @@
       document.getElementById('redeemDeleteBtn').classList.add('hidden');
       document.getElementById('redeemNote').placeholder = t('redeemNotePlaceholder');
 
-      const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
       const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
 
       if (id) {
@@ -2533,8 +2619,9 @@
         document.getElementById('redeemStatus').value = 'Draft';
         setRedeemMode(initialMode);
         setRedeemDuration('full');
-        document.getElementById('redeemMoneyHours').value = ratio;
-        document.getElementById('redeemMoneyAmount').value = (ratio * rate).toFixed(2);
+        const defaultMoneyHrs = Math.min(8, getMonthMoneyPool(TODAY_STR.slice(0, 7)) || 8);
+        document.getElementById('redeemMoneyHours').value = defaultMoneyHrs;
+        document.getElementById('redeemMoneyAmount').value = (defaultMoneyHrs * rate).toFixed(2);
       }
 
       updateRedeemPreview();
@@ -2572,9 +2659,7 @@
     function syncMoneyFromHours() {
       const hrs = parseFloat(document.getElementById('redeemMoneyHours').value) || 0;
       const rate = Math.max(0, Number(state.settings.hourlyRate) || 0);
-      if (rate > 0) {
-        document.getElementById('redeemMoneyAmount').value = (hrs * rate).toFixed(2);
-      }
+      if (rate > 0) document.getElementById('redeemMoneyAmount').value = (hrs * rate).toFixed(2);
       updateRedeemPreview();
     }
 
@@ -2583,7 +2668,7 @@
         const v = parseFloat(document.getElementById('redeemMoneyHours').value);
         return Number.isNaN(v) ? 0 : Math.max(0, v);
       }
-      const ratio = Math.max(1, Number(state.settings.toilRatio) || 8);
+      const ratio = Math.max(1, Number(state.settings.toilRatio) || 9);
       if (redeemDurationMode === 'full') return ratio;
       if (redeemDurationMode === 'half') return Math.round((ratio / 2) * 100) / 100;
       const v = parseFloat(document.getElementById('redeemCustomHours').value);
@@ -2640,10 +2725,7 @@
       const ym = (claimDate || '').slice(0, 7);
       const hrs = getRedeemHours();
 
-      if (!hrs || hrs <= 0) {
-        showToast(t('toastInvalidHours'));
-        return;
-      }
+      if (!hrs || hrs <= 0) { showToast(t('toastInvalidHours')); return; }
 
       if (redeemMode === 'money') {
         const monthPool = getMonthMoneyPool(ym, editId);
@@ -2728,6 +2810,7 @@
       showConfirm(t('confirmSampleTitle'), t('confirmSampleMsg'), () => {
         seedSampleData();
         saveData();
+        populateSelectOptions();
         renderAll();
         showToast(t('toastSampleReset'));
       });
@@ -2751,7 +2834,7 @@
       document.getElementById('settingOpeningNote').value = ob.note || '';
       document.getElementById('settingOpeningMoneyEligible').checked = !!ob.moneyEligible;
 
-      document.getElementById('settingToilRatio').value = state.settings.toilRatio || 8;
+      document.getElementById('settingToilRatio').value = state.settings.toilRatio || 9;
       document.getElementById('settingHourlyRate').value = state.settings.hourlyRate || 0;
       const cfg = getSavedFirebaseConfig();
       if (cfg && !document.getElementById('firebaseConfigInput').value) {
@@ -2760,7 +2843,7 @@
     }
 
     function saveSettings() {
-      state.settings.toilRatio = Math.max(1, Number(document.getElementById('settingToilRatio').value) || 8);
+      state.settings.toilRatio = Math.max(1, Number(document.getElementById('settingToilRatio').value) || 9);
       state.settings.hourlyRate = Math.max(0, Number(document.getElementById('settingHourlyRate').value) || 0);
       saveData();
       renderAll();
@@ -2774,7 +2857,7 @@
     }
 
     function exportCSV() {
-      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit/Ward', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
+      const headers = ['Date', 'Month', 'Day', 'Type', 'Unit', 'Check-In', 'Check-Out', 'Break Mins', 'Raw Hours', 'Claimable Hours', 'ED Money Eligible (Max 8h)', 'Amount RM', 'State', 'Status', 'Public Holiday', 'Notes/Ref'];
       const ob = state.openingBalance || {};
       const obHrs = getOpeningHours();
       const obRow = obHrs > 0 ? [
@@ -2788,6 +2871,7 @@
         0,
         obHrs.toFixed(2),
         obHrs.toFixed(2),
+        ob.moneyEligible ? obHrs.toFixed(2) : '0.00',
         '',
         'Completed',
         ob.moneyEligible ? 'RM Pool Eligible' : 'Leave Bank Only',
@@ -2803,17 +2887,21 @@
           const claimHrs = getClaimableHours(d);
           const signedClaimHrs = kind === 'shift' ? claimHrs : -claimHrs;
           const isLogOnly = kind === 'shift' && !isEntryClaimable(d);
+          const edEligibleHrs = (kind === 'shift' && claimHrs > 0 && String(d.unit || '').trim().toUpperCase() === 'ED')
+            ? Math.min(claimHrs, 8)
+            : 0;
           return [
             d.date,
             (d.date || '').slice(0, 7),
             getDayName(d.date),
-            kind === 'shift' ? (isLogOnly ? `${d.type} (Log Only)` : d.type) : (kind === 'money_claim' ? 'Money Claim (Same-Month)' : 'Leave (TOIL)'),
+            kind === 'shift' ? (isLogOnly ? `${d.type} (Log Only)` : d.type) : (kind === 'money_claim' ? 'Money Claim (Same-Month ED)' : 'Leave (TOIL)'),
             kind === 'shift' ? (d.unit || '') : '',
             kind === 'shift' ? (d.start || '') : '',
             kind === 'shift' ? (d.end || '') : '',
             kind === 'shift' ? (d.breakMins || 0) : 0,
             (kind === 'shift' ? rawHrs : -rawHrs).toFixed(2),
             signedClaimHrs.toFixed(2),
+            kind === 'shift' ? edEligibleHrs.toFixed(2) : '',
             kind === 'money_claim' ? (Number(d.amountRM) || 0).toFixed(2) : '',
             d.state || 'Completed',
             d.claimStatus || 'Draft',
@@ -2869,10 +2957,10 @@
           const valid = parsed.duties.every(d => d && typeof d.date === 'string');
           if (!valid) throw new Error('Schema');
           state.duties = parsed.duties;
-          state.customUnits = Array.isArray(parsed.customUnits) ? parsed.customUnits : [];
-          if (Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0) {
-            state.pfPresets = parsed.pfPresets.filter(isValidPfPreset);
-          }
+          state.units = Array.isArray(parsed.units) && parsed.units.length > 0 ? parsed.units : [...DEFAULT_UNITS];
+          state.pfPresets = Array.isArray(parsed.pfPresets) && parsed.pfPresets.length > 0
+            ? parsed.pfPresets.filter(isValidPfPreset)
+            : cloneDefaultPfPresets();
           state.openingBalance = { hours: 0, asOfDate: '', note: '', moneyEligible: false, ...(parsed.openingBalance || {}) };
           state.settings = { ...state.settings, ...(parsed.settings || {}) };
           applyTheme(state.settings.darkMode);
